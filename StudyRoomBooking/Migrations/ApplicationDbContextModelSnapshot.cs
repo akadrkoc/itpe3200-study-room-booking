@@ -78,7 +78,7 @@ namespace StudyRoomBooking.Migrations
                             EndTime = new DateTime(2026, 10, 3, 11, 0, 0, 0, DateTimeKind.Unspecified),
                             RoomId = 1,
                             StartTime = new DateTime(2026, 10, 3, 9, 0, 0, 0, DateTimeKind.Unspecified),
-                            Subject = "ITPE3100",
+                            Subject = "ITPE3200",
                             Topic = "Group project work"
                         });
                 });

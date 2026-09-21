@@ -49,6 +49,38 @@ namespace StudyRoomBooking.Migrations
                     b.HasIndex("RoomId");
 
                     b.ToTable("Bookings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedBy = "Student 1",
+                            EndTime = new DateTime(2026, 10, 1, 12, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoomId = 1,
+                            StartTime = new DateTime(2026, 10, 1, 10, 0, 0, 0, DateTimeKind.Unspecified),
+                            Subject = "ITPE3200",
+                            Topic = "MVC and Entity Framework"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedBy = "Student 2",
+                            EndTime = new DateTime(2026, 10, 2, 16, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoomId = 2,
+                            StartTime = new DateTime(2026, 10, 2, 14, 0, 0, 0, DateTimeKind.Unspecified),
+                            Subject = "DATA2410",
+                            Topic = "Exam preparation"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedBy = "Student 3",
+                            EndTime = new DateTime(2026, 10, 3, 11, 0, 0, 0, DateTimeKind.Unspecified),
+                            RoomId = 1,
+                            StartTime = new DateTime(2026, 10, 3, 9, 0, 0, 0, DateTimeKind.Unspecified),
+                            Subject = "ITPE3100",
+                            Topic = "Group project work"
+                        });
                 });
 
             modelBuilder.Entity("StudyRoomBooking.Models.Room", b =>

@@ -30,5 +30,13 @@ public class RoomsController : Controller
 
         return View(rooms);
     }
+
+    public IActionResult Details(int id){
+
+    var room = SampleRooms.All().FirstOrDefault(r => r.Id == id);
+    return View(room);
+
+    }
+
 }
 

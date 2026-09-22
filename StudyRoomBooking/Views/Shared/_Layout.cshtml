@@ -10,18 +10,18 @@
     <link rel="stylesheet" href="~/StudyRoomBooking.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">Skip to main content</a> @*helpful for accessibility, allows users to skip navigation and go directly to the main content*@
 
     <header>
         <nav class="navbar navbar-expand-sm navbar-dark bg-dark border-bottom mb-4">
             <div class="container">
                 <a class="navbar-brand" asp-controller="Home" asp-action="Index">StudyRoom</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse" aria-controls="navbarNav"
+                        data-bs-target="#navbarNav" aria-controls="navbarNav"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                <div id="navbarNav" class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
                     <ul class="navbar-nav">
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Rooms" asp-action="Index">Rooms</a>
@@ -40,7 +40,7 @@
 
     <div class="container">
         <main id="main-content">
-            @RenderBody()
+            @RenderBody() @* A method that renders the content of the view that is being rendered within the layout. It acts as a placeholder for the view's content. *@
         </main>
     </div>
 

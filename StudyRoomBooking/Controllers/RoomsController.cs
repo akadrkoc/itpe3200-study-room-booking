@@ -1,0 +1,34 @@
+using Microsoft.AspNetCore.Mvc;
+using StudyRoomBooking.TemporaryData;
+using StudyRoomBooking.ViewModels;
+
+namespace StudyRoomBooking.Controllers;
+
+public class RoomsController : Controller
+{
+    public IActionResult Index()
+    {
+        var now = DateTime.Now;
+        var rooms = SampleRooms.All()
+            .Select(room =>
+            {
+                var current = room.Bookings
+                .FirstOrDefault(b => b.StartTime <= now && b.EndTime > now);
+
+                return new RoomListItemViewModel
+                {
+                    Id = room.Id,
+                    Name = room.Name,
+                    Location = room.Location,
+                    Capacity = room.Capacity,
+                    IsAvailableNow = current is null,
+                    BusyUntil = current?.EndTime,
+                    CurrentSubject = current?.Subject
+                };
+            })
+            .ToList();
+
+        return View(rooms);
+    }
+}
+

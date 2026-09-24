@@ -35,6 +35,11 @@ public class RoomsController : Controller
 
     var room = SampleRooms.All().FirstOrDefault(r => r.Id == id);
 
+    if (room is null)
+    {
+        return NotFound();
+    }
+
     var now = DateTime.Now;
     var current = room.Bookings.FirstOrDefault(b => b.StartTime <= now && b.EndTime > now);
  

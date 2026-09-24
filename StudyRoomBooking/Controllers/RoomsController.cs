@@ -30,5 +30,39 @@ public class RoomsController : Controller
 
         return View(rooms);
     }
+
+    public IActionResult Details(int id){
+
+    var room = SampleRooms.All().FirstOrDefault(r => r.Id == id);
+
+    if (room is null)
+    {
+        return NotFound();
+    }
+
+    var now = DateTime.Now;
+    var current = room.Bookings.FirstOrDefault(b => b.StartTime <= now && b.EndTime > now);
+ 
+
+    var viewModel = new RoomDetailsViewModel
+    {
+        Id = room.Id,
+        Name = room.Name,
+        Location = room.Location,
+        Capacity = room.Capacity,
+        IsAvailableNow = current is null,
+        BusyUntil = current?.EndTime,
+        CurrentSubject = current?.Subject
+    };
+
+
+
+
+    
+    return View(viewModel);
+
+
+    }
+
 }
 

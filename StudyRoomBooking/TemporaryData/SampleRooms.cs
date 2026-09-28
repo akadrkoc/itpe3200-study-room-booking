@@ -2,6 +2,9 @@ using StudyRoomBooking.Models;
 
 namespace StudyRoomBooking.TemporaryData;
 
+
+//DENNE KODEN ER MIDLERTIDIG, OG ER BARE HER FOR Å GI EKSEMPLER PÅ DATA. I EN VIRKELIG APPLIKASJON VIL DATAENE KOMME FRA EN DATABASE ELLER ANDRE KILDER. 
+//SKAL SLETTES
 public static class SampleRooms
 {
     public static List<Room> All()
@@ -21,6 +24,30 @@ public static class SampleRooms
             EndTime = now.AddMinutes(90),
             CreatedBy = "Elias",
         });
+
+        p35.Bookings.Add(new Booking
+        {
+            Id = 2,
+            RoomId = p35.Id,
+            Subject = "DATA2410",
+            Topic = "Exam preparation",
+            StartTime = now.AddDays(1).AddHours(2),
+            EndTime = now.AddDays(1).AddHours(4),
+            CreatedBy = "Jonas"
+        });
+
+        p32.Bookings.Add(new Booking
+        {
+            Id = 3,
+            RoomId = p32.Id,
+            Subject = "ITPE3100",
+            Topic = "Group work",
+            StartTime = now.AddHours(3),
+            EndTime = now.AddHours(5),
+            CreatedBy = "Student 1"
+        });
         return new List<Room> { p35, p32, p52 };
+
+
     }
 }

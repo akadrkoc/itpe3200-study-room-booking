@@ -3,53 +3,105 @@ using StudyRoomBooking.Models;
 
 namespace StudyRoomBooking.Data.Repositories;
 
-// All database access for rooms. Async so the server can handle other
-// requests while waiting for the database.
+// All database access for rooms.
 public class RoomRepository : IRoomRepository
 {
     private readonly ApplicationDbContext _db;
+    private readonly ILogger<RoomRepository> _logger;
 
-    public RoomRepository(ApplicationDbContext db)
+    public RoomRepository(ApplicationDbContext db, ILogger<RoomRepository> logger)
     {
         _db = db;
+        _logger = logger;
     }
 
-    // Include loads the bookings together with the rooms, so the caller
-    // can check availability without an extra query per room.
-    public async Task<IEnumerable<Room>> GetAllAsync()
+    // Include loads the bookings too, so availability can be checked
+    // without one extra query per room.
+    public async Task<IEnumerable<Room>?> GetAllAsync()
     {
-        return await _db.Rooms
-            .Include(r => r.Bookings)
-            .OrderBy(r => r.Name)
-            .ToListAsync();
+        try
+        {
+            return await _db.Rooms
+                .Include(r => r.Bookings)
+                .OrderBy(r => r.Name)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] ToListAsync() failed in GetAllAsync(), error message: {e}", e.Message);
+            return null;
+        }
     }
 
     public async Task<Room?> GetByIdAsync(int id)
     {
-        return await _db.Rooms
-            .Include(r => r.Bookings)
-            .FirstOrDefaultAsync(r => r.Id == id);
-    }
-
-    public async Task AddAsync(Room room)
-    {
-        _db.Rooms.Add(room);
-        await _db.SaveChangesAsync();
-    }
-
-    public async Task UpdateAsync(Room room)
-    {
-        _db.Rooms.Update(room);
-        await _db.SaveChangesAsync();
-    }
-
-    public async Task DeleteAsync(int id)
-    {
-        var room = await _db.Rooms.FindAsync(id);
-        if (room is not null)
+        try
         {
+            return await _db.Rooms
+                .Include(r => r.Bookings)
+                .FirstOrDefaultAsync(r => r.Id == id);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] FirstOrDefaultAsync() failed in GetByIdAsync() for RoomId {RoomId}, error message: {e}", id, e.Message);
+            return null;
+        }
+    }
+
+    public async Task<bool> AddAsync(Room room)
+    {
+        try
+        {
+            _db.Rooms.Add(room);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] failed to add room {@room}, error message: {e}", room, e.Message);
+            return false;
+        }
+    }
+
+    public async Task<bool> UpdateAsync(Room room)
+    {
+        try
+        {
+            // Missing room is not an error, so it is not logged.
+            if (!await _db.Rooms.AnyAsync(r => r.Id == room.Id))
+            {
+                return false;
+            }
+
+            _db.Rooms.Update(room);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] failed to update RoomId {RoomId}, error message: {e}", room.Id, e.Message);
+            return false;
+        }
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        try
+        {
+            var room = await _db.Rooms.FindAsync(id);
+            if (room is null)
+            {
+                return false;
+            }
+
             _db.Rooms.Remove(room);
             await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] failed to delete RoomId {RoomId}, error message: {e}", id, e.Message);
+            return false;
         }
     }
 }

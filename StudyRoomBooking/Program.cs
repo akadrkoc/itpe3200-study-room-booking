@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StudyRoomBooking.Data;
+using StudyRoomBooking.Data.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,10 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Controllers depend on these interfaces, not on the database context.
+builder.Services.AddScoped<IRoomRepository, RoomRepository>();
+builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
 var app = builder.Build();
 
@@ -26,6 +31,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Dates are formatted the same way regardless of the machine running the app
 app.UseRequestLocalization("en-GB");
 
 app.UseHttpsRedirection();

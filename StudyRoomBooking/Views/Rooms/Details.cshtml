@@ -3,15 +3,16 @@
     ViewData["Title"] = Model.Name;
 }
 
-<p><a asp-action="Index">&larr; All Rooms</a></p>
+<p><a asp-action="Index">&larr; All rooms</a></p>
 
 <h1>@Model.Name</h1>
-<p class = "text-muted mb-1">@Model.Location</p>
+<p class="text-muted mb-1">@Model.Location</p>
 <p>Capacity: @Model.Capacity</p>
 
+@* Status is written as text, not signalled by colour alone (UX-4) *@
 <p>
     <span class="badge @(Model.IsAvailableNow ? "text-bg-success" : "text-bg-secondary")">
-        @(Model.IsAvailableNow ? "Available now" : $"Busy until {Model.BusyUntil:HH:mm}")
+        @(Model.IsAvailableNow ? "Available now" : $"Busy until {Model.BusyUntil:HH:mm} — {Model.CurrentSubject}")
     </span>
 </p>
 
@@ -44,6 +45,6 @@ else
 }
 
 <a class="btn btn-primary"
-    asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
+   asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
     Book this room
 </a>

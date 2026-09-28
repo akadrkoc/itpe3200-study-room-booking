@@ -9,22 +9,24 @@ public class RoomsController : Controller
     public IActionResult Index()
     {
         var now = DateTime.Now;
+
         var rooms = SampleRooms.All()
             .Select(room =>
             {
+                // The booking that covers the current time, if there is one
                 var current = room.Bookings
                     .FirstOrDefault(b => b.StartTime <= now && b.EndTime > now);
 
-                    return new RoomListItemViewModel
-                    {
-                        Id = room.Id,
-                        Name = room.Name,
-                        Location = room.Location,
-                        Capacity = room.Capacity,
-                        IsAvailableNow = current is null,
-                        BusyUntil = current?.EndTime,
-                        CurrentSubject = current?.Subject
-                    };
+                return new RoomListItemViewModel
+                {
+                    Id = room.Id,
+                    Name = room.Name,
+                    Location = room.Location,
+                    Capacity = room.Capacity,
+                    IsAvailableNow = current is null,
+                    BusyUntil = current?.EndTime,
+                    CurrentSubject = current?.Subject
+                };
             })
             .ToList();
 
@@ -53,6 +55,7 @@ public class RoomsController : Controller
             Capacity = room.Capacity,
             IsAvailableNow = current is null,
             BusyUntil = current?.EndTime,
+            CurrentSubject = current?.Subject,
             UpcomingSessions = room.Bookings
                 .Where(b => b.StartTime > now)
                 .OrderBy(b => b.StartTime)
@@ -66,8 +69,7 @@ public class RoomsController : Controller
                 })
                 .ToList()
         };
-        
+
         return View(viewModel);
     }
 }
-

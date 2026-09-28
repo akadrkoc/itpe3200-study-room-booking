@@ -16,11 +16,13 @@ builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
 var app = builder.Build();
 
-// Apply pending migrations on startup so the database is created automatically
+// Runs migrations and adds example data on startup, so the app works on a
+// new machine without running any commands first.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.Migrate();
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db);
 }
 
 // Configure the HTTP request pipeline.

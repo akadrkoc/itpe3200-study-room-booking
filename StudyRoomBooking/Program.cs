@@ -31,6 +31,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// Dates are formatted the same way regardless of the machine running the app
+app.UseRequestLocalization("en-GB");
+
 app.UseHttpsRedirection();
 app.UseRouting();
 

@@ -1,0 +1,46 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace StudyRoomBooking.ViewModels;
+
+// Used for both Create and Edit. Id is 0 when creating.
+public class BookingFormViewModel
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Please choose a room.")]
+    [Display(Name = "Room")]
+    public int RoomId { get; set; }
+
+    [Required(ErrorMessage = "Please enter the course code.")]
+    [StringLength(20)]
+    [Display(Name = "Course code")]
+    public string Subject { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Please describe what the session is about.")]
+    [StringLength(100)]
+    [Display(Name = "Topic")]
+    public string Topic { get; set; } = string.Empty;
+
+    [Required]
+    [DataType(DataType.DateTime)]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-ddTHH:mm}", ApplyFormatInEditMode = true)]
+    [Display(Name = "Start time")]
+    public DateTime StartTime { get; set; }
+
+    [Required]
+    [DataType(DataType.DateTime)]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-ddTHH:mm}", ApplyFormatInEditMode = true)]
+    [Display(Name = "End time")]
+    public DateTime EndTime { get; set; }
+
+    // Temporary: replaced by the logged-in user when authentication is added in QG8
+    [Required(ErrorMessage = "Please enter your name.")]
+    [StringLength(60)]
+    [Display(Name = "Your name")]
+    public string CreatedBy { get; set; } = string.Empty;
+
+    // Only for rendering the dropdown. Not posted back, and must be
+    // repopulated by the controller when validation fails.
+    public SelectList? AvailableRooms { get; set; }
+}

@@ -1,36 +1,50 @@
 @model StudyRoomBooking.ViewModels.RoomDetailsViewModel
-
-
 @{
-    ViewData["Title"] = "Room";
+    ViewData["Title"] = Model.Name;
 }
 
+<p><a asp-action="Index">&larr; All rooms</a></p>
 
-<div class="container text-center">
-    <div class="card h-100 mx-auto" style="max-width: 500px;">
-        <div class="card-body d-flex flex-column">
-            <div class="">
-                <h1>@Model.Name</h1>
-                <p class="text-muted">@Model.Location</p>
-                <p class="text-muted">Seats @Model.Capacity</p>
+<h1>@Model.Name</h1>
+<p class="text-muted mb-1">@Model.Location</p>
+<p>Capacity: @Model.Capacity</p>
 
-                <p class="mb-3">
-                    <span class="badge @(Model.IsAvailableNow ? "text-bg-success" : "text-bg-secondary")">
-                        @(Model.IsAvailableNow ? "Available now" : $"Busy until {Model.BusyUntil:HH:mm} — {Model.CurrentSubject}")
-                    </span>
-                </p>
+@* Status is written as text, not signalled by colour alone (UX-4) *@
+<p>
+    <span class="badge @(Model.IsAvailableNow ? "text-bg-success" : "text-bg-secondary")">
+        @(Model.IsAvailableNow ? "Available now" : $"Busy until {Model.BusyUntil:HH:mm} — {Model.CurrentSubject}")
+    </span>
+</p>
 
-                <a class="btn btn-primary mt-auto align-self-start"
-                   asp-action="Create" asp-route-roomId="@Model.Id">
-                    Book Room
-                </a>
-            </div>
-        </div>
-    </div>    
-</div>
+<h2 class="h5 mt-4">Upcoming sessions</h2>
 
+@if (!Model.UpcomingSessions.Any())
+{
+    <p class="text-muted">No upcoming sessions in this room.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var session in Model.UpcomingSessions)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="fw-semibold">@session.Subject</div>
+                    <div>@session.Topic</div>
+                    <div class="text-muted small">
+                        <time datetime="@session.StartTime.ToString("s")">
+                            @session.StartTime.ToString("ddd d MMM, HH:mm")
+                        </time>
+                        &ndash; @session.EndTime.ToString("HH:mm")
+                    </div>
+                </div>
+                @* Room for the Join action here in the exam project *@
+            </li>
+        }
+    </ul>
+}
 
-
-
-
-
+<a class="btn btn-primary"
+   asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
+    Book this room
+</a>

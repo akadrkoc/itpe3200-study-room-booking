@@ -136,7 +136,7 @@ public class BookingRepository : IBookingRepository
             return false;
         }
     }
-    
+
     public async Task<IEnumerable<Booking>?> GetUpcomingAsync(DateTime from, int? roomId = null)
     {
         try
@@ -165,9 +165,10 @@ public class BookingRepository : IBookingRepository
         {
             var query = _db.Bookings.Include(b => b.Room).AsQueryable();
 
+            // Used Like instead of Contains because SQLite's instr() is case-sensitive.
             if (!string.IsNullOrWhiteSpace(subject))
             {
-                query = query.Where(b => b.Subject.Contains(subject));
+                query = query.Where(b => EF.Functions.Like(b.Subject, "%" + subject + "%"));
             }
 
             if (from.HasValue)

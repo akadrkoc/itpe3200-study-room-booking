@@ -48,7 +48,7 @@ public class RoomRepository : IRoomRepository
         }
     }
 
-    //Null filters are ignored. Start and end must be provided together.
+    // Null filters are ignored. Start and end must be provided together.
     public async Task<IEnumerable<Room>?> SearchAsync(DateTime? start, DateTime? end, int? minCapacity, string? location)
     {
         try
@@ -60,9 +60,10 @@ public class RoomRepository : IRoomRepository
                 query = query.Where(r => r.Capacity >= minCapacity.Value);
             }
 
+            // Used Like instead of Contains because SQLite's instr() is case-sensitive.
             if (!string.IsNullOrWhiteSpace(location))
             {
-                query = query.Where(r => r.Location.Contains(location));
+                query = query.Where(r => EF.Functions.Like(r.Location, "%" + location + "%"));
             }
 
             // Rooms without overlapping bookings.

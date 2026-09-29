@@ -11,4 +11,7 @@ public interface IRoomRepository
     Task<bool> AddAsync(Room room);
     Task<bool> UpdateAsync(Room room);
     Task<bool> DeleteAsync(int id);
+    // Null filters are ignored.
+    // Start and end must be provided together.
+    Task<IEnumerable<Room>?> SearchAsync(DateTime? start, DateTime? end, int? minCapacity, string? location);
 }

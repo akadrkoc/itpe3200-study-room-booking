@@ -15,4 +15,7 @@ public interface IBookingRepository
     Task<bool> AddAsync(Booking booking);
     Task<bool> UpdateAsync(Booking booking);
     Task<bool> DeleteAsync(int id);
+    Task<IEnumerable<Booking>?> GetUpcomingAsync(DateTime from, int? roomId = null); // Gets upcoming sessions
+    Task<IEnumerable<Booking>?> SearchAsync(string? subject, DateTime? from, DateTime? to); // Searches bookings by subject and time range.
+    Task<IEnumerable<Booking>?> GetByCreatorAsync(string createdBy); // Gets bookings created by a specific user.
 }

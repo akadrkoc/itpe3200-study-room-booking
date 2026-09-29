@@ -48,6 +48,38 @@ public class RoomRepository : IRoomRepository
         }
     }
 
+    //Null filters are ignored. Start and end must be provided together.
+    public async Task<IEnumerable<Room>?> SearchAsync(DateTime? start, DateTime? end, int? minCapacity, string? location)
+    {
+        try
+        {
+            var query = _db.Rooms.Include(r => r.Bookings).AsQueryable();
+
+            if (minCapacity.HasValue)
+            {
+                query = query.Where(r => r.Capacity >= minCapacity.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(location))
+            {
+                query = query.Where(r => r.Location.Contains(location));
+            }
+
+            // Rooms without overlapping bookings.
+            if (start.HasValue && end.HasValue)
+            {
+                query = query.Where(r => !r.Bookings.Any(b => b.StartTime < end.Value && b.EndTime > start.Value));
+            }
+
+            return await query.OrderBy(r => r.Name).ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[RoomRepository] search failed in SearchAsync(), error message: {e}", e.Message);
+            return null;
+        }
+    }
+
     public async Task<bool> AddAsync(Room room)
     {
         try

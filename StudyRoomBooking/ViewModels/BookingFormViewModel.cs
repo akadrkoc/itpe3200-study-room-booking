@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace StudyRoomBooking.ViewModels;
 
 // Used for both Create and Edit. Id is 0 when creating.
-public class BookingFormViewModel
+public class BookingFormViewModel : IValidatableObject
 {
     public int Id { get; set; }
 
@@ -39,6 +39,17 @@ public class BookingFormViewModel
     [StringLength(60)]
     [Display(Name = "Your name")]
     public string CreatedBy { get; set; } = string.Empty;
+
+    // Implement IValidatableObject to check if start time is before end time
+  public IEnumerable<ValidationResult> Validate(ValidationContext validationContext){
+
+    if (EndTime <= StartTime)
+    {
+      yield return new ValidationResult(
+        "End time must be after start time.");
+    }
+
+  }
 
     // Only for rendering the dropdown. Not posted back, and must be
     // repopulated by the controller when validation fails.

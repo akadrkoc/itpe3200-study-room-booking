@@ -1,16 +1,24 @@
 using Microsoft.AspNetCore.Mvc;
-using StudyRoomBooking.TemporaryData;
+using StudyRoomBooking.Data.Repositories;
 using StudyRoomBooking.ViewModels;
 
 namespace StudyRoomBooking.Controllers;
 
 public class RoomsController : Controller
 {
-    public IActionResult Index()
+    private readonly IRoomRepository _roomRepository;
+
+    public RoomsController(IRoomRepository roomRepository)
+    {
+        _roomRepository = roomRepository;
+    }
+
+    public async Task<IActionResult> Index()
     {
         var now = DateTime.Now;
+        var rooms = await _roomRepository.GetAllAsync();
 
-        var rooms = SampleRooms.All()
+        var viewModels = rooms
             .Select(room =>
             {
                 // The booking that covers the current time, if there is one
@@ -30,14 +38,13 @@ public class RoomsController : Controller
             })
             .ToList();
 
-        return View(rooms);
+        return View(viewModels);
     }
 
-    public IActionResult Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
         var now = DateTime.Now;
-
-        var room = SampleRooms.All().FirstOrDefault(r => r.Id == id);
+        var room = await _roomRepository.GetByIdAsync(id);
 
         if (room is null)
         {

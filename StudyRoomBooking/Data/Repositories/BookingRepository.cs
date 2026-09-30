@@ -136,4 +136,74 @@ public class BookingRepository : IBookingRepository
             return false;
         }
     }
+
+    public async Task<IEnumerable<Booking>?> GetUpcomingAsync(DateTime from, int? roomId = null)
+    {
+        try
+        {
+            var query = _db.Bookings
+                .Include(b => b.Room)
+                .Where(b => b.StartTime > from);
+
+            if (roomId.HasValue)
+            {
+                query = query.Where(b => b.RoomId == roomId.Value);
+            }
+
+            return await query.OrderBy(b => b.StartTime).ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] failed in GetUpcomingAsync(), error message: {e}", e.Message);
+            return null;
+        }
+    }
+
+    public async Task<IEnumerable<Booking>?> SearchAsync(string? subject, DateTime? from, DateTime? to)
+    {
+        try
+        {
+            var query = _db.Bookings.Include(b => b.Room).AsQueryable();
+
+            // Used Like instead of Contains because SQLite's instr() is case-sensitive.
+            if (!string.IsNullOrWhiteSpace(subject))
+            {
+                query = query.Where(b => EF.Functions.Like(b.Subject, "%" + subject + "%"));
+            }
+
+            if (from.HasValue)
+            {
+                query = query.Where(b => b.EndTime > from.Value);
+            }
+
+            if (to.HasValue)
+            {
+                query = query.Where(b => b.StartTime < to.Value);
+            }
+
+            return await query.OrderBy(b => b.StartTime).ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] search failed in SearchAsync(), error message: {e}", e.Message);
+            return null;
+        }
+    }
+
+    public async Task<IEnumerable<Booking>?> GetByCreatorAsync(string createdBy)
+    {
+        try
+        {
+            return await _db.Bookings
+                .Include(b => b.Room)
+                .Where(b => b.CreatedBy == createdBy)
+                .OrderBy(b => b.StartTime)
+                .ToListAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[BookingRepository] failed in GetByCreatorAsync(), error message: {e}", e.Message);
+            return null;
+        }
+    }
 }

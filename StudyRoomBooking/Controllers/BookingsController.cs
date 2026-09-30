@@ -87,7 +87,7 @@ public IActionResult Index()
     }).ToList();
     return View(viewModel);
     }
-    catch (Exception ex)
+    catch (Exception)
     {
      ViewData["ErrorMessage"] = "Could not load bookings. Please try again";
      return View(new List<BookingListItemViewModel>());

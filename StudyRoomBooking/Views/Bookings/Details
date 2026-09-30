@@ -1,0 +1,33 @@
+@model StudyRoomBooking.ViewModels.BookingDetailsViewModel
+@{
+    ViewData["Title"] = Model.Subject;
+}
+
+<p><a asp-action="Index">&larr; All bookings</a></p>
+
+<h1>@Model.Subject</h1>
+<p class="lead">@Model.Topic</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Time</dt>
+    <dd class="col-sm-9">
+        <time datetime="@Model.StartTime.ToString("s")">
+            @Model.StartTime.ToString("dddd d MMMM, HH:mm")
+        </time>
+        &ndash; @Model.EndTime.ToString("HH:mm")
+    </dd>
+
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId">@Model.RoomName</a>
+        <span class="text-muted">, @Model.RoomLocation, capacity @Model.RoomCapacity</span>
+    </dd>
+
+    <dt class="col-sm-3">Booked by</dt>
+    <dd class="col-sm-9">@Model.CreatedBy</dd>
+</dl>
+
+<div class="d-flex gap-2">
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Cancel booking</a>
+</div>

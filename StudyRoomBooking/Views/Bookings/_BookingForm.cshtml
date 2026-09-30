@@ -1,0 +1,43 @@
+@model StudyRoomBooking.ViewModels.BookingFormViewModel
+
+@* Errors that belong to the whole form, such as overlapping bookings *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="RoomId" class="form-label"></label>
+    <select asp-for="RoomId" asp-items="Model.AvailableRooms" class="form-select">
+        <option value="">Choose a room</option>
+    </select>
+    <span asp-validation-for="RoomId" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Subject" class="form-label"></label>
+    <input asp-for="Subject" class="form-control" placeholder="For example ITPE3200" />
+    <span asp-validation-for="Subject" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Topic" class="form-label"></label>
+    <input asp-for="Topic" class="form-control" />
+    <span asp-validation-for="Topic" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-sm-6 mb-3">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="col-sm-6 mb-3">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" class="form-control" />
+        <span asp-validation-for="EndTime" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="CreatedBy" class="form-label"></label>
+    <input asp-for="CreatedBy" class="form-control" autocomplete="name" />
+    <span asp-validation-for="CreatedBy" class="text-danger"></span>
+</div>

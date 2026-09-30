@@ -89,8 +89,10 @@ public IActionResult Index()
     }
     catch (Exception ex)
     {
-     
+     ViewData["ErrorMessage"] = "Could not load bookings. Please try again";
+     return View(new List<BookingListItemViewModel>());
     }
+    
   
   }
   

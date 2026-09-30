@@ -7,16 +7,24 @@ namespace StudyRoomBooking.Controllers;
 public class RoomsController : Controller
 {
     private readonly IRoomRepository _roomRepository;
+    private readonly ILogger<RoomsController> _logger;
 
-    public RoomsController(IRoomRepository roomRepository)
+    public RoomsController(IRoomRepository roomRepository, ILogger<RoomsController> logger)
     {
         _roomRepository = roomRepository;
+        _logger = logger;
     }
 
     public async Task<IActionResult> Index()
     {
         var now = DateTime.Now;
         var rooms = await _roomRepository.GetAllAsync();
+        
+        if (rooms == null)
+            {
+            _logger.LogError("[RoomsController] room list not found in GetAllAsync()");
+            return NotFound("Room list not found");
+            }
 
         var viewModels = rooms
             .Select(room =>

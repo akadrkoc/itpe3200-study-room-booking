@@ -1,0 +1,29 @@
+@model StudyRoomBooking.ViewModels.BookingDetailsViewModel
+@{
+    ViewData["Title"] = "Cancel booking";
+}
+
+<h1>Cancel booking</h1>
+
+<div class="alert alert-warning">
+    <p>Are you sure you want to cancel this booking? This cannot be undone.</p>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Subject</dt>
+    <dd class="col-sm-9">@Model.Subject &ndash; @Model.Topic</dd>
+
+    <dt class="col-sm-3">Time</dt>
+    <dd class="col-sm-9">
+        @Model.StartTime.ToString("dddd d MMMM, HH:mm") &ndash; @Model.EndTime.ToString("HH:mm")
+    </dd>
+
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9">@Model.RoomName, @Model.RoomLocation,</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
+    <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Keep booking</a>
+</form>

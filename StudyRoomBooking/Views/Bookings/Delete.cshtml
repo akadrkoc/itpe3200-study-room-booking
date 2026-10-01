@@ -23,7 +23,7 @@
 </dl>
 
 <form asp-action="Delete" method="post">
-    <input type"hidden" asp-for="Id" />
+    <input type="hidden" asp-for="Id" />
     <button type="submit" class="btn btn-danger">Yes, cancel booking</button>
     <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Keep booking</a>
 </form>

@@ -62,22 +62,11 @@ public class BookingsController : Controller
             _logger.LogWarning("[BookingsController] booking {BookingId} not found in Details()", id);
             return NotFound("Booking not found");
         }
-
-        var viewModel = new BookingDetailsViewModel
-        {
-            Id = booking.Id,
-            Subject = booking.Subject,
-            Topic = booking.Topic,
-            StartTime = booking.StartTime,
-            EndTime = booking.EndTime,
-            CreatedBy = booking.CreatedBy,
-            RoomId = booking.Room?.Id ?? 0,
-            RoomName = booking.Room?.Name ?? string.Empty,
-            RoomLocation = booking.Room?.Location ?? string.Empty,
-            RoomCapacity = booking.Room?.Capacity ?? 0
-        };
-        return View(viewModel);
+        
+        return View(ToDetailsViewModel(booking));   
     }
+
+    //** CREATE **//
     // GET: shows the empty form. roomId is set when coming from a room page.
     public async Task<IActionResult> Create(int? roomId)
     {
@@ -155,6 +144,123 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(Details), new { id = booking.Id });
     }
 
+    //** EDIT **//
+    // GET: shows the form filled with the existing booking
+    public async Task<IActionResult> Edit(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", id);
+            return NotFound("Booking not found");
+        }
+
+        var viewModel = new BookingFormViewModel
+        {
+            Id = booking.Id,
+            RoomId = booking.RoomId,
+            Subject = booking.Subject,
+            Topic = booking.Topic,
+            StartTime = booking.StartTime,
+            EndTime = booking.EndTime,
+            CreatedBy = booking.CreatedBy
+        };
+
+        if (!await PopulateRoomsAsync(viewModel))
+        {
+            return NotFound("Room list not found");
+        }
+
+        return View(viewModel);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(BookingFormViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+        {
+            await PopulateRoomsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        // The booking's own id is excluded, so it does not collide with itself
+        var overlap = await _bookingService.HasOverlapAsync(
+            viewModel.RoomId, viewModel.StartTime, viewModel.EndTime, viewModel.Id);
+
+        if (overlap == null)
+        {
+            _logger.LogError("[BookingsController] overlap check failed in Edit() for BookingId {BookingId}", viewModel.Id);
+            ModelState.AddModelError(string.Empty, "We could not check if the room is available. Please try again.");
+            await PopulateRoomsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        if (overlap == true)
+        {
+            ModelState.AddModelError(string.Empty, "The room is already booked in this time span. Choose another time or room.");
+            await PopulateRoomsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        var booking = await _bookingRepository.GetByIdAsync(viewModel.Id);
+
+        if (booking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", viewModel.Id);
+            return NotFound("Booking not found");
+        }
+
+        booking.RoomId = viewModel.RoomId;
+        booking.Subject = viewModel.Subject;
+        booking.Topic = viewModel.Topic;
+        booking.StartTime = viewModel.StartTime;
+        booking.EndTime = viewModel.EndTime;
+        booking.CreatedBy = viewModel.CreatedBy;
+
+        var updated = await _bookingRepository.UpdateAsync(booking);
+        if (!updated)
+        {
+            _logger.LogError("[BookingsController] booking update failed in Edit() for BookingId {BookingId}", viewModel.Id);
+            ModelState.AddModelError(string.Empty, "The changes could not be saved. Please try again.");
+            await PopulateRoomsAsync(viewModel);
+            return View(viewModel);
+        }
+
+        return RedirectToAction(nameof(Details), new { id = booking.Id });
+    }
+
+
+    //** DELETE **//
+    // GET: asks the user to confirm before anything is deleted
+    public async Task<IActionResult> Delete(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        if (booking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Delete()", id);
+            return NotFound("Booking not found");
+        }
+        return View(ToDetailsViewModel(booking));
+    }
+
+    // POST: the actual deletion. Same URL as the GET above.
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var deleted = await _bookingRepository.DeleteAsync(id);
+
+        if (!deleted)
+        {
+            _logger.LogError("[BookingsController] booking deletion failed for BookingId {BookingId}", id);
+            return BadRequest("Booking deletion failed");
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+    
     // Fills the room dropdown. Must run every time the form is shown,
     // because the list is not posted back with the form.
     private async Task<bool> PopulateRoomsAsync(BookingFormViewModel viewModel)
@@ -170,5 +276,22 @@ public class BookingsController : Controller
 
         viewModel.AvailableRooms = new SelectList(rooms, "Id", "Name", viewModel.RoomId);
         return true;
+    }
+
+        private static BookingDetailsViewModel ToDetailsViewModel(Booking booking)
+    {
+        return new BookingDetailsViewModel
+        {
+            Id = booking.Id,
+            Subject = booking.Subject,
+            Topic = booking.Topic,
+            StartTime = booking.StartTime,
+            EndTime = booking.EndTime,
+            CreatedBy = booking.CreatedBy,
+            RoomId = booking.RoomId,
+            RoomName = booking.Room?.Name ?? string.Empty,
+            RoomLocation = booking.Room?.Location ?? string.Empty,
+            RoomCapacity = booking.Room?.Capacity ?? 0
+        };
     }
 }

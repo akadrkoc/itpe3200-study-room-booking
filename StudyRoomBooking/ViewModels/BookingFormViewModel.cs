@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 namespace StudyRoomBooking.ViewModels;
 
 // Used for both Create and Edit. Id is 0 when creating.
-public class BookingFormViewModel
+public class BookingFormViewModel : IValidatableObject
 {
     public int Id { get; set; }
 
@@ -43,4 +43,15 @@ public class BookingFormViewModel
     // Only for rendering the dropdown. Not posted back, and must be
     // repopulated by the controller when validation fails.
     public SelectList? AvailableRooms { get; set; }
+
+     // A rule across two fields, so it cannot be an attribute on one of them
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (EndTime <= StartTime)
+        {
+            yield return new ValidationResult(
+                "End time must be after start time.",
+                new[] { nameof(EndTime) });
+        }
+    }
 }

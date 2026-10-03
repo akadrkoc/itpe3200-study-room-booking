@@ -10,7 +10,7 @@ public class BookingFormViewModel : IValidatableObject
 
     [Required(ErrorMessage = "Please choose a room.")]
     [Display(Name = "Room")]
-    public int RoomId { get; set; }
+    public int? RoomId { get; set; }
 
     [Required(ErrorMessage = "Please enter the course code.")]
     [StringLength(20)]

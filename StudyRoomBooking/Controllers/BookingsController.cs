@@ -33,7 +33,7 @@ public class BookingsController : Controller
 
         if (bookings == null)
         {
-         _logger.LogError("[BookingsController] booking list not found in GetAllFromDateAsync()");
+         _logger.LogError("[BookingsController] booking list not found in GetUpcomingAsync()");
          ViewData["ErrorMessage"] = "Booking list could not be loaded. Please try again later.";
          return View(new List<BookingListItemViewModel>());
         }
@@ -76,7 +76,7 @@ public class BookingsController : Controller
 
         var viewModel = new BookingFormViewModel
         {
-            RoomId = roomId ?? 0,
+            RoomId = roomId,
             StartTime = start,
             EndTime = start.AddHours(2)
         };
@@ -90,8 +90,8 @@ public class BookingsController : Controller
     }
 
     // POST: receives the filled-in form
-    [HttpPost]
-    [ValidateAntiForgeryToken] // Prevents cross-site request forgery (CSRF) attacks(from ITPE3100)
+        [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BookingFormViewModel viewModel)
     {
         if (!ModelState.IsValid)
@@ -100,19 +100,21 @@ public class BookingsController : Controller
             return View(viewModel);
         }
 
+        // [Required] guarantees a value once the model state is valid
+        var roomId = viewModel.RoomId!.Value;
+
         var overlap = await _bookingService.HasOverlapAsync(
-            viewModel.RoomId, viewModel.StartTime, viewModel.EndTime);
+            roomId, viewModel.StartTime, viewModel.EndTime);
 
         // Null: the check itself failed. Never treat this as "the room is free".
         if (overlap == null)
         {
-            _logger.LogError("[BookingsController] overlap check failed in Create() for RoomId {RoomId}", viewModel.RoomId);
+            _logger.LogError("[BookingsController] overlap check failed in Create() for RoomId {RoomId}", roomId);
             ModelState.AddModelError(string.Empty, "We could not check if the room is available. Please try again.");
             await PopulateRoomsAsync(viewModel);
             return View(viewModel);
         }
 
-        // True: the room is taken
         if (overlap == true)
         {
             ModelState.AddModelError(string.Empty, "The room is already booked in this time span. Choose another time or room.");
@@ -120,10 +122,9 @@ public class BookingsController : Controller
             return View(viewModel);
         }
 
-        // False: the room is free
         var booking = new Booking
         {
-            RoomId = viewModel.RoomId,
+            RoomId = roomId,
             Subject = viewModel.Subject,
             Topic = viewModel.Topic,
             StartTime = viewModel.StartTime,
@@ -135,7 +136,7 @@ public class BookingsController : Controller
 
         if (!saved)
         {
-            _logger.LogError("[BookingsController] booking creation failed in Create() for RoomId {RoomId}", viewModel.RoomId);
+            _logger.LogError("[BookingsController] booking creation failed in Create() for RoomId {RoomId}", roomId);
             ModelState.AddModelError(string.Empty, "The booking could not be saved. Please try again.");
             await PopulateRoomsAsync(viewModel);
             return View(viewModel);
@@ -175,7 +176,7 @@ public class BookingsController : Controller
         return View(viewModel);
     }
 
-    [HttpPost]
+        [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(BookingFormViewModel viewModel)
     {
@@ -185,9 +186,11 @@ public class BookingsController : Controller
             return View(viewModel);
         }
 
+        var roomId = viewModel.RoomId!.Value;
+
         // The booking's own id is excluded, so it does not collide with itself
         var overlap = await _bookingService.HasOverlapAsync(
-            viewModel.RoomId, viewModel.StartTime, viewModel.EndTime, viewModel.Id);
+            roomId, viewModel.StartTime, viewModel.EndTime, viewModel.Id);
 
         if (overlap == null)
         {
@@ -204,22 +207,21 @@ public class BookingsController : Controller
             return View(viewModel);
         }
 
-        var booking = await _bookingRepository.GetByIdAsync(viewModel.Id);
-
-        if (booking == null)
+        // Built from the form, not loaded with its old Room, so a changed
+        // RoomId cannot be overridden by a stale navigation property
+        var booking = new Booking
         {
-            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", viewModel.Id);
-            return NotFound("Booking not found");
-        }
-
-        booking.RoomId = viewModel.RoomId;
-        booking.Subject = viewModel.Subject;
-        booking.Topic = viewModel.Topic;
-        booking.StartTime = viewModel.StartTime;
-        booking.EndTime = viewModel.EndTime;
-        booking.CreatedBy = viewModel.CreatedBy;
+            Id = viewModel.Id,
+            RoomId = roomId,
+            Subject = viewModel.Subject,
+            Topic = viewModel.Topic,
+            StartTime = viewModel.StartTime,
+            EndTime = viewModel.EndTime,
+            CreatedBy = viewModel.CreatedBy
+        };
 
         var updated = await _bookingRepository.UpdateAsync(booking);
+
         if (!updated)
         {
             _logger.LogError("[BookingsController] booking update failed in Edit() for BookingId {BookingId}", viewModel.Id);

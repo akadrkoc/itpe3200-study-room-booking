@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudyRoomBooking.Data;
 using StudyRoomBooking.Data.Repositories;
+using StudyRoomBooking.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Controllers depend on these interfaces, not on the database context.
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();
 

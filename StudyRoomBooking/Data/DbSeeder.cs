@@ -38,7 +38,7 @@ public static class DbSeeder
                 Subject = "ITPE3200",
                 Topic = "MVC and Entity Framework",
                 StartTime = now.AddHours(-1),
-                EndTime = now.AddHours(2),
+                EndTime = now.AddHours(4),
                 CreatedBy = "Student 1"
             },
             new Booking

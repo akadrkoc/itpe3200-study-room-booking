@@ -14,7 +14,13 @@
         <time datetime="@Model.StartTime.ToString("s")">
             @Model.StartTime.ToString("dddd d MMMM, HH:mm")
         </time>
-        &ndash; @Model.EndTime.ToString("HH:mm")
+        &ndash;
+        @* The date is repeated when the booking ends on another day *@
+        <time datetime="@Model.EndTime.ToString("s")">
+            @(Model.EndTime.Date == Model.StartTime.Date
+                ? Model.EndTime.ToString("HH:mm")
+                : Model.EndTime.ToString("dddd d MMMM, HH:mm"))
+        </time>
     </dd>
 
     <dt class="col-sm-3">Room</dt>

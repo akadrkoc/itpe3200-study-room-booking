@@ -173,3 +173,7 @@ This has two benefits:
  
 1. **It is easier to test.** The code can be tested without a real database by replacing the repository with a fake one.
 2. **It is safer.** If something goes wrong with the database, the repository writes the error to the log and returns `null` or `false`. This way, the website keeps running instead of crashing.
+
+## Sources
+
+We followed the error handling and logging approach taught in the ITPE3200 course. The program logs errors and returns null or false instead of throwing exceptions. We understood the method and wrote the code ourselves. No code was copied.

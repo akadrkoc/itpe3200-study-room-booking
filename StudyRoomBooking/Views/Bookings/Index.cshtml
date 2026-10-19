@@ -9,16 +9,60 @@
 </div>
 <p class="text-muted">Upcoming study sessions, sorted by start time.</p>
 
+@* Booking Search Form *@
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="mb-3">
+        <label for="subject" class="form-label">Search by subject</label>
+        <input type="text"
+               id="subject"
+               name="subject"
+               value="@ViewData["Subject"]"
+               class="form-control"
+               placeholder="Enter subject" />
+    </div>
+
+<div class="mb-3">
+    <label for="from" class="form-label">From date</label>
+    <input type="date"
+           id="from"
+           name="from"
+           value="@ViewData["From"]"
+           class="form-control" />
+</div>
+
+<div class="mb-3">
+    <label for="to" class="form-label">To date</label>
+    <input type="date"
+           id="to"
+           name="to"
+           value="@ViewData["To"]"
+           class="form-control" />
+</div>
+
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
 @if (ViewData["ErrorMessage"] is string errorMessage)
 {
     <div class="alert alert-danger" role="alert">@errorMessage</div>
 }
 else if (!Model.Any())
 {
-    <div class="alert alert-info">
-        There are no upcoming bookings.
-        <a class="alert-link" asp-action="Create">Book a room</a>
-    </div>
+    @if (!string.IsNullOrWhiteSpace(ViewData["Subject"]?.ToString()) ||
+         ViewData["From"] != null ||
+         ViewData["To"] != null)
+    {
+        <div class="alert alert-info">
+            No bookings found matching your search criteria.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            There are no upcoming bookings.
+            <a class="alert-link" asp-action="Create">Book a room</a>
+        </div>
+    }
 }
 else
 {

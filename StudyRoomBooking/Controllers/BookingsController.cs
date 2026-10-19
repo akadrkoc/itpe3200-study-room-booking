@@ -26,16 +26,38 @@ public class BookingsController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index()
+    // BOOKING SEARCH
+    public async Task<IActionResult> Index(
+        string? subject,
+        DateTime? from,
+        DateTime? to)
     {
-        //From the start of today, 
-        var bookings = await _bookingRepository.GetUpcomingAsync(DateTime.Today);
+        // Check if any search criteria were entered
+        bool hasSearch = !string.IsNullOrWhiteSpace(subject)
+                         || from.HasValue
+                         || to.HasValue;
+
+        IEnumerable<Booking>? bookings;
+
+        if (hasSearch)
+        {
+            // Include the entire selected end date
+            DateTime? endDateExclusive = to?.Date.AddDays(1);
+
+            bookings = await _bookingRepository.SearchAsync(
+                subject, from, endDateExclusive);
+        }
+        else
+        {
+            // Show upcoming bookings by default
+            bookings = await _bookingRepository.GetUpcomingAsync(DateTime.Today);
+        }
 
         if (bookings == null)
         {
-         _logger.LogError("[BookingsController] booking list not found in GetUpcomingAsync()");
-         ViewData["ErrorMessage"] = "Booking list could not be loaded. Please try again later.";
-         return View(new List<BookingListItemViewModel>());
+            _logger.LogError("[BookingsController] booking list could not be loaded");
+            ViewData["ErrorMessage"] = "Booking list could not be loaded. Please try again later.";
+            return View(new List<BookingListItemViewModel>());
         }
 
         var viewModels = bookings.Select(b => new BookingListItemViewModel
@@ -49,9 +71,13 @@ public class BookingsController : Controller
         })
         .ToList();
 
-    return View(viewModels);
-    }
+        // Keep search values after submitting the form
+        ViewData["Subject"] = subject;
+        ViewData["From"] = from?.ToString("yyyy-MM-dd");
+        ViewData["To"] = to?.ToString("yyyy-MM-dd");
 
+        return View(viewModels);
+    }
 
     public async Task<IActionResult> Details(int id)
     {

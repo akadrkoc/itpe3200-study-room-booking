@@ -22,12 +22,14 @@
     <div class="mb-3">
     <label for="minCapacity" class="form-label">Minimum Capacity</label>
     <input type="number"
-           id="minCapacity"
-           name="minCapacity"
-           min="1"
-           value="@ViewData["MinCapacity"]"
-           class="form-control"
-           placeholder="Enter minimum capacity" />
+       id="minCapacity"
+       name="minCapacity"
+       min="1"
+       value="@ViewData["MinCapacity"]"
+       class="form-control"
+       placeholder="Enter minimum capacity"
+       oninvalid="this.setCustomValidity('Please enter at least 1 seat.')"
+       oninput="this.setCustomValidity('')" />
     </div>
 
     <button type="submit" class="btn btn-primary">Search</button>

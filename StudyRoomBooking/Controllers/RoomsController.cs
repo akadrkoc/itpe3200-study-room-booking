@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using StudyRoomBooking.Data.Repositories;
 using StudyRoomBooking.ViewModels;
@@ -15,18 +16,28 @@ public class RoomsController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search, int? minCapacity)
     {
         var now = DateTime.Now;
         var rooms = await _roomRepository.GetAllAsync();
-        
+
         if (rooms == null)
-            {
+        {
             _logger.LogError("[RoomsController] room list not found in GetAllAsync()");
             return NotFound("Room list not found");
-            }
+        }
 
-        var viewModels = rooms
+        // Search rooms by name or location
+        var filteredRooms = rooms
+            .Where(r =>
+                (string.IsNullOrWhiteSpace(search) ||
+                r.Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+                r.Location.Contains(search, StringComparison.OrdinalIgnoreCase))
+                &&
+                (!minCapacity.HasValue || r.Capacity >= minCapacity.Value))
+            .ToList();
+
+        var viewModels = filteredRooms
             .Select(room =>
             {
                 // The booking that covers the current time, if there is one
@@ -46,6 +57,10 @@ public class RoomsController : Controller
             })
             .ToList();
 
+        // Keep the search text after submitting the form
+        ViewData["Search"] = search;
+        ViewData["MinCapacity"] = minCapacity;
+        
         return View(viewModels);
     }
 

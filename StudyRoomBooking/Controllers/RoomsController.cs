@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using StudyRoomBooking.Data.Repositories;
 using StudyRoomBooking.ViewModels;
+using StudyRoomBooking.Models;
 
 namespace StudyRoomBooking.Controllers;
 
@@ -101,5 +102,141 @@ public class RoomsController : Controller
         };
 
         return View(viewModel);
+    }
+        // GET: /Rooms/Create
+    public IActionResult Create()
+    {
+        return View(new RoomFormViewModel());
+    }
+
+    // POST: /Rooms/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(RoomFormViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(viewModel);
+        }
+
+        var room = new Room
+        {
+            Name = viewModel.Name,
+            Location = viewModel.Location,
+            Capacity = viewModel.Capacity!.Value
+        };
+
+        var created = await _roomRepository.AddAsync(room);
+        if (!created)
+        {
+            _logger.LogError("[RoomsController] AddAsync failed for room {RoomName}", room.Name);
+            ModelState.AddModelError(string.Empty, "The room could not be saved. Please try again.");
+            return View(viewModel);
+        }
+
+        return RedirectToAction(nameof(Details), new { id = room.Id });
+    }
+
+    // GET: /Rooms/Edit/5
+    public async Task<IActionResult> Edit(int id)
+    {
+        var room = await _roomRepository.GetByIdAsync(id);
+        if (room is null)
+        {
+            return NotFound();
+        }
+
+        var viewModel = new RoomFormViewModel
+        {
+            Id = room.Id,
+            Name = room.Name,
+            Location = room.Location,
+            Capacity = room.Capacity
+        };
+
+        return View(viewModel);
+    }
+
+    // POST: /Rooms/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(RoomFormViewModel viewModel)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(viewModel);
+        }
+
+        var room = new Room
+        {
+            Id = viewModel.Id,
+            Name = viewModel.Name,
+            Location = viewModel.Location,
+            Capacity = viewModel.Capacity!.Value
+        };
+
+        var updated = await _roomRepository.UpdateAsync(room);
+        if (!updated)
+        {
+            _logger.LogError("[RoomsController] UpdateAsync failed for room {RoomId}", room.Id);
+            ModelState.AddModelError(string.Empty, "The changes could not be saved. Please try again.");
+            return View(viewModel);
+        }
+
+        return RedirectToAction(nameof(Details), new { id = room.Id });
+    }
+
+    // GET: /Rooms/Delete/5
+    public async Task<IActionResult> Delete(int id)
+    {
+        var room = await _roomRepository.GetByIdAsync(id);
+        if (room is null)
+        {
+            return NotFound();
+        }
+
+        return View(ToDeleteViewModel(room));
+    }
+
+    // POST: /Rooms/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var room = await _roomRepository.GetByIdAsync(id);
+        if (room is null)
+        {
+            return NotFound();
+        }
+
+        // A room with active bookings cannot be deleted.
+        // Checked again here in case the bookings changed after the page was opened.
+        var viewModel = ToDeleteViewModel(room);
+        if (!viewModel.CanDelete)
+        {
+            return View("Delete", viewModel);
+        }
+
+        var deleted = await _roomRepository.DeleteAsync(id);
+        if (!deleted)
+        {
+            _logger.LogError("[RoomsController] DeleteAsync failed for room {RoomId}", id);
+            return BadRequest("Room deletion failed");
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private static RoomDeleteViewModel ToDeleteViewModel(Room room)
+    {
+        var now = DateTime.Now;
+
+        return new RoomDeleteViewModel
+        {
+            Id = room.Id,
+            Name = room.Name,
+            Location = room.Location,
+            ActiveBookingCount = room.Bookings.Count(b => b.EndTime > now)
+        };
     }
 }

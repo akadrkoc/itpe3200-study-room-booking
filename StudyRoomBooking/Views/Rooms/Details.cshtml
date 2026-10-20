@@ -44,7 +44,11 @@ else
     </ul>
 }
 
-<a class="btn btn-primary"
-   asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
-    Book this room
-</a>
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary"
+       asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
+        Book this room
+    </a>
+    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit room</a>
+    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete room</a>
+</div>

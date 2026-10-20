@@ -1,0 +1,40 @@
+@model StudyRoomBooking.ViewModels.RoomDeleteViewModel
+@{
+    ViewData["Title"] = "Delete room";
+}
+
+<p><a asp-action="Details" asp-route-id="@Model.Id">&larr; Back to room</a></p>
+<h1>Delete room</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Room</dt>
+    <dd class="col-sm-9">@Model.Name</dd>
+
+    <dt class="col-sm-3">Location</dt>
+    <dd class="col-sm-9">@Model.Location</dd>
+</dl>
+
+@if (Model.CanDelete)
+{
+    <div class="alert alert-warning">
+        <p class="mb-0">Are you sure you want to delete this room? This cannot be undone.</p>
+    </div>
+
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Yes, delete room</button>
+        <a class="btn btn-link" asp-action="Details" asp-route-id="@Model.Id">Keep room</a>
+    </form>
+}
+else
+{
+    <div class="alert alert-info">
+        <p class="mb-0">
+            This room cannot be deleted because it has @Model.ActiveBookingCount active
+            @(Model.ActiveBookingCount == 1 ? "booking" : "bookings").
+            They must be cancelled or finished first.
+        </p>
+    </div>
+
+    <a class="btn btn-primary" asp-action="Details" asp-route-id="@Model.Id">Back to room</a>
+}

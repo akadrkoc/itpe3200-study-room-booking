@@ -1,0 +1,23 @@
+@model StudyRoomBooking.ViewModels.RoomFormViewModel
+
+@* Errors that belong to the whole form, such as a failed save *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Location" class="form-label"></label>
+    <input asp-for="Location" class="form-control" aria-describedby="locationHelp" />
+    <div id="locationHelp" class="form-text">The building address, for example Pilestredet 35.</div>
+    <span asp-validation-for="Location" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Capacity" class="form-label"></label>
+    <input asp-for="Capacity" class="form-control" style="max-width: 8rem;" />
+    <span asp-validation-for="Capacity" class="text-danger"></span>
+</div>

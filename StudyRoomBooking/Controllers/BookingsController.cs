@@ -158,7 +158,7 @@ public class BookingsController : Controller
             Topic = viewModel.Topic,
             StartTime = viewModel.StartTime,
             EndTime = viewModel.EndTime,
-            CreatedBy = viewModel.CreatedBy
+            CreatedBy = User.Identity?.Name ?? string.Empty
         };
 
         var saved = await _bookingRepository.AddAsync(booking);
@@ -217,6 +217,14 @@ public class BookingsController : Controller
             return View(viewModel);
         }
 
+        var existingBooking = await _bookingRepository.GetByIdAsync(viewModel.Id);
+
+        if (existingBooking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", viewModel.Id);
+            return NotFound("Booking not found");
+        }
+
         var roomId = viewModel.RoomId!.Value;
 
         // The booking's own id is excluded, so it does not collide with itself
@@ -248,7 +256,7 @@ public class BookingsController : Controller
             Topic = viewModel.Topic,
             StartTime = viewModel.StartTime,
             EndTime = viewModel.EndTime,
-            CreatedBy = viewModel.CreatedBy
+            CreatedBy = existingBooking.CreatedBy
         };
 
         var updated = await _bookingRepository.UpdateAsync(booking);

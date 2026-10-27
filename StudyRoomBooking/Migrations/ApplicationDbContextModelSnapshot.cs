@@ -15,7 +15,7 @@ namespace StudyRoomBooking.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.13");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
                 {
@@ -247,6 +247,30 @@ namespace StudyRoomBooking.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Models.Message", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(440)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BookingId");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Models.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -329,6 +353,20 @@ namespace StudyRoomBooking.Migrations
                         .IsRequired();
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("StudyRoomBooking.Models.Message", b =>
+                {
+                    b.HasOne("StudyRoomBooking.Models.Booking", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("StudyRoomBooking.Models.Booking", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("StudyRoomBooking.Models.Room", b =>

@@ -12,17 +12,20 @@ public class BookingsController : Controller
 {
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
+    private readonly IMessageRepository _messageRepository;
     private readonly BookingService _bookingService;
     private readonly ILogger<BookingsController> _logger;
 
-    public BookingsController(
+      public BookingsController(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
+        IMessageRepository messageRepository,
         BookingService bookingService,
         ILogger<BookingsController> logger)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
+        _messageRepository = messageRepository;
         _bookingService = bookingService;
         _logger = logger;
     }
@@ -80,7 +83,7 @@ public class BookingsController : Controller
         return View(viewModels);
     }
 
-    public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
 
@@ -89,10 +92,34 @@ public class BookingsController : Controller
             _logger.LogWarning("[BookingsController] booking {BookingId} not found in Details()", id);
             return NotFound("Booking not found");
         }
-        
-        return View(ToDetailsViewModel(booking));   
-    }
 
+        var viewModel = ToDetailsViewModel(booking);
+
+        var messages = await _messageRepository.GetByBookingAsync(id);
+        if (messages == null)
+        {
+            // The booking is still shown, only the messages are missing
+            _logger.LogError("[BookingsController] messages could not be loaded in Details() for BookingId {BookingId}", id);
+            ViewData["MessageError"] = "The messages could not be loaded. Please try again later.";
+        }
+        else
+        {
+            viewModel.Messages = messages
+                .Select(m => new MessageListItemViewModel
+                {
+                    Id = m.Id,
+                    Content = m.Content,
+                    CreatedAt = m.CreatedAt,
+                    BookingId = m.BookingId
+                })
+                .ToList();
+        }
+
+        // The form for a new message needs to know which booking it belongs to
+        viewModel.NewMessage.BookingId = id;
+
+        return View(viewModel);
+    }
     //** CREATE **//
     // GET: shows the empty form. roomId is set when coming from a room page.
     [Authorize]

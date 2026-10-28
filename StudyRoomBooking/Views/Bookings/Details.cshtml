@@ -42,6 +42,11 @@
 <section id="messages" class="mt-5" aria-labelledby="messagesHeading">
     <h2 id="messagesHeading" class="h4">Messages</h2>
 
+    @if (ViewData["MessageError"] is string messageError)
+    {
+        <div class="alert alert-danger" role="alert">@messageError</div>
+    }
+
     @if (!Model.Messages.Any())
     {
         <p class="text-muted">No messages yet.</p>

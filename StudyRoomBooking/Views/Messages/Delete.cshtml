@@ -1,0 +1,30 @@
+@model StudyRoomBooking.ViewModels.MessageListItemViewModel
+@{
+    ViewData["Title"] = "Delete message";
+}
+
+<p>
+    <a asp-controller="Bookings" asp-action="Details" asp-route-id="@Model.BookingId"
+       asp-fragment="messages">&larr; Back to session</a>
+</p>
+<h1>Delete message</h1>
+
+<div class="alert alert-warning">
+    <p class="mb-0">Are you sure you want to delete this message? This cannot be undone.</p>
+</div>
+
+<div class="card mb-3" style="max-width: 40rem;">
+    <div class="card-body">
+        <p class="mb-1" style="white-space: pre-line;">@Model.Content</p>
+        <time class="text-muted small" datetime="@Model.CreatedAt.ToString("s")">
+            @Model.CreatedAt.ToString("d MMM, HH:mm")
+        </time>
+    </div>
+</div>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Yes, delete message</button>
+    <a class="btn btn-link" asp-controller="Bookings" asp-action="Details"
+       asp-route-id="@Model.BookingId" asp-fragment="messages">Keep message</a>
+</form>

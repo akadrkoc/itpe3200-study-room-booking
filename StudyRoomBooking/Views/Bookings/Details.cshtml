@@ -37,3 +37,61 @@
     <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
     <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Cancel booking</a>
 </div>
+
+
+<section id="messages" class="mt-5" aria-labelledby="messagesHeading">
+    <h2 id="messagesHeading" class="h4">Messages</h2>
+
+    @if (!Model.Messages.Any())
+    {
+        <p class="text-muted">No messages yet.</p>
+    }
+    else
+    {
+        <ul class="list-group mb-4">
+            @foreach (var message in Model.Messages)
+            {
+                <li class="list-group-item">
+                    @* pre-line keeps the line breaks the writer typed *@
+                    <p class="mb-1" style="white-space: pre-line;">@message.Content</p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 small">
+                        <time class="text-muted" datetime="@message.CreatedAt.ToString("s")">
+                            @message.CreatedAt.ToString("d MMM, HH:mm")
+                        </time>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-controller="Messages" asp-action="Edit" asp-route-id="@message.Id">
+                                Edit<span class="visually-hidden"> message from @message.CreatedAt.ToString("HH:mm")</span>
+                            </a>
+                            <a asp-controller="Messages" asp-action="Delete" asp-route-id="@message.Id" class="text-danger">
+                                Delete<span class="visually-hidden"> message from @message.CreatedAt.ToString("HH:mm")</span>
+                            </a>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <form asp-controller="Messages" asp-action="Create" method="post" style="max-width: 40rem;">
+            <partial name="_MessageForm" model="Model.NewMessage" />
+            <button type="submit" class="btn btn-primary">Post message</button>
+        </form>
+    }
+    else
+    {
+        <p>
+            <a asp-controller="Account" asp-action="Login"
+               asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })">Log in</a>
+            to write a message.
+        </p>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

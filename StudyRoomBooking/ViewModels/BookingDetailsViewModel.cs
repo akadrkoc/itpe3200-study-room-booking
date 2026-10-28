@@ -14,4 +14,11 @@ public class BookingDetailsViewModel
     public string RoomName { get; set; } = string.Empty;
     public string RoomLocation { get; set; } = string.Empty;
     public int RoomCapacity { get; set; }
+
+
+    // Messages in the session, oldest first
+    public List<MessageListItemViewModel> Messages { get; set; } = new();
+
+    // Empty form for writing a new message in this session
+    public MessageFormViewModel NewMessage { get; set; } = new();
 }

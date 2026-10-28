@@ -4,6 +4,7 @@ using StudyRoomBooking.Data.Repositories;
 using StudyRoomBooking.Services;
 using StudyRoomBooking.ViewModels;
 using StudyRoomBooking.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace StudyRoomBooking.Controllers;
 
@@ -94,6 +95,7 @@ public class BookingsController : Controller
 
     //** CREATE **//
     // GET: shows the empty form. roomId is set when coming from a room page.
+    [Authorize]
     public async Task<IActionResult> Create(int? roomId)
     {
         // Suggest the next full hour, so the user does not start from an empty field
@@ -118,6 +120,7 @@ public class BookingsController : Controller
     // POST: receives the filled-in form
         [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> Create(BookingFormViewModel viewModel)
     {
         if (!ModelState.IsValid)
@@ -155,7 +158,7 @@ public class BookingsController : Controller
             Topic = viewModel.Topic,
             StartTime = viewModel.StartTime,
             EndTime = viewModel.EndTime,
-            CreatedBy = viewModel.CreatedBy
+            CreatedBy = User.Identity?.Name ?? string.Empty
         };
 
         var saved = await _bookingRepository.AddAsync(booking);
@@ -173,6 +176,7 @@ public class BookingsController : Controller
 
     //** EDIT **//
     // GET: shows the form filled with the existing booking
+    [Authorize]
     public async Task<IActionResult> Edit(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
@@ -204,12 +208,21 @@ public class BookingsController : Controller
 
         [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> Edit(BookingFormViewModel viewModel)
     {
         if (!ModelState.IsValid)
         {
             await PopulateRoomsAsync(viewModel);
             return View(viewModel);
+        }
+
+        var existingBooking = await _bookingRepository.GetByIdAsync(viewModel.Id);
+
+        if (existingBooking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", viewModel.Id);
+            return NotFound("Booking not found");
         }
 
         var roomId = viewModel.RoomId!.Value;
@@ -243,7 +256,7 @@ public class BookingsController : Controller
             Topic = viewModel.Topic,
             StartTime = viewModel.StartTime,
             EndTime = viewModel.EndTime,
-            CreatedBy = viewModel.CreatedBy
+            CreatedBy = existingBooking.CreatedBy
         };
 
         var updated = await _bookingRepository.UpdateAsync(booking);
@@ -262,6 +275,7 @@ public class BookingsController : Controller
 
     //** DELETE **//
     // GET: asks the user to confirm before anything is deleted
+    [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
@@ -276,6 +290,7 @@ public class BookingsController : Controller
     // POST: the actual deletion. Same URL as the GET above.
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var deleted = await _bookingRepository.DeleteAsync(id);

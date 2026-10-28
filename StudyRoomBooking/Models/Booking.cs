@@ -11,4 +11,6 @@ public class Booking
 
     public int RoomId { get; set; }
     public Room? Room { get; set; }
+
+    public ICollection<Message> Messages { get; set; } = new List<Message>();
 }

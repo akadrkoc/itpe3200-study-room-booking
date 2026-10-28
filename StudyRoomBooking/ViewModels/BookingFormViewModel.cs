@@ -34,10 +34,6 @@ public class BookingFormViewModel : IValidatableObject
     [Display(Name = "End time")]
     public DateTime EndTime { get; set; }
 
-    // Temporary: replaced by the logged-in user when authentication is added in QG8
-    [Required(ErrorMessage = "Please enter your name.")]
-    [StringLength(60)]
-    [Display(Name = "Your name")]
     public string CreatedBy { get; set; } = string.Empty;
 
     // Only for rendering the dropdown. Not posted back, and must be

@@ -33,6 +33,7 @@ builder.Services.AddSession(options =>
 // Controllers depend on these interfaces, not on the database context.
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IMessageRepository, MessageRepository>();    
 builder.Services.AddScoped<BookingService>();
 
 var app = builder.Build();

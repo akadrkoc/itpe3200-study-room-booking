@@ -11,4 +11,5 @@ public class ApplicationDbContext : IdentityDbContext
 
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<Message> Messages => Set<Message>();
 }

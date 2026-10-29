@@ -1,0 +1,13 @@
+@model StudyRoomBooking.ViewModels.MessageFormViewModel
+
+@* Used on the booking page for new messages, and on the edit page *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+<input type="hidden" asp-for="BookingId" />
+
+<div class="mb-3">
+    <label asp-for="Content" class="form-label"></label>
+    <textarea asp-for="Content" class="form-control" rows="3" aria-describedby="contentHelp"></textarea>
+    <div id="contentHelp" class="form-text">Up to 440 characters.</div>
+    <span asp-validation-for="Content" class="text-danger"></span>
+</div>

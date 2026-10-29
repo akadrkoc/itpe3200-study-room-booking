@@ -1,0 +1,58 @@
+
+@model IEnumerable<StudyRoomBooking.ViewModels.BookingListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h1>My Bookings</h1>
+
+@if (ViewData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">
+        @ViewData["ErrorMessage"]
+    </div>
+}
+else if (!Model.Any())
+{
+    <div class="alert alert-info" role="status">
+        You haven't created any bookings yet.
+    </div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Topic</th>
+                <th>Room</th>
+                <th>Start</th>
+                <th>End</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var booking in Model)
+            {
+                <tr>
+                    <td>@booking.Subject</td>
+                    <td>@booking.Topic</td>
+                    <td>@booking.RoomName</td>
+                    <td>@booking.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@booking.EndTime.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <a asp-controller="Bookings"
+                           asp-action="Details"
+                           asp-route-id="@booking.Id"
+                           class="btn btn-sm btn-outline-primary">Details</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-controller="Bookings" asp-action="Create" class="btn btn-primary">
+    Create Booking
+</a>

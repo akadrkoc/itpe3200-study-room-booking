@@ -83,6 +83,41 @@ public class BookingsController : Controller
         return View(viewModels);
     }
 
+    // MY BOOKINGS
+    // Shows bookings created by the currently logged-in user.
+    [Authorize]
+    public async Task<IActionResult> MyBookings()
+    {
+        var currentUser = User.Identity?.Name;
+
+        if (string.IsNullOrWhiteSpace(currentUser))
+        {
+            return Challenge();
+        }
+
+        var bookings = await _bookingRepository.GetByCreatorAsync(currentUser);
+
+        if (bookings == null)
+        {
+            _logger.LogError("[BookingsController] bookings could not be loaded in MyBookings() for user {User}", currentUser);
+            ViewData["ErrorMessage"] = "Your bookings could not be loaded. Please try again later.";
+            return View(new List<BookingListItemViewModel>());
+        }
+
+        var viewModels = bookings.Select(b => new BookingListItemViewModel
+        {
+            Id = b.Id,
+            Subject = b.Subject,
+            Topic = b.Topic,
+            RoomName = b.Room?.Name ?? string.Empty,
+            StartTime = b.StartTime,
+            EndTime = b.EndTime
+        })
+        .ToList();
+
+        return View(viewModels);
+    }
+
         public async Task<IActionResult> Details(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);

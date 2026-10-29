@@ -16,6 +16,15 @@ builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+// Lets the SPA, which runs on another port, call the API from the browser
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("SpaPolicy", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyMethod()
+              .AllowAnyHeader());
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -25,6 +34,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors("SpaPolicy");
 
 app.UseAuthorization();
 

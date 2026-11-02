@@ -1,0 +1,51 @@
+
+@model IEnumerable<StudyRoomBooking.ViewModels.BookingListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="mb-0">My Bookings</h1>
+    <a class="btn btn-primary" asp-action="Create">New booking</a>
+</div>
+
+@if (ViewData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger" role="alert">
+        @errorMessage
+    </div>
+}
+else if (!Model.Any())
+{
+    <div class="alert alert-info" role="status">
+        You haven't created any bookings yet.
+    </div>
+}
+else
+{
+    @* Each booking is one link, so screen readers can read its subject and details *@
+    <div class="list-group">
+        @foreach (var booking in Model)
+        {
+            <a class="list-group-item list-group-item-action"
+               asp-action="Details"
+               asp-route-id="@booking.Id">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <span class="fw-semibold">@booking.Subject</span>
+
+                    <span class="text-muted small">
+                        <time datetime="@booking.StartTime.ToString("s")">
+                            @booking.StartTime.ToString("ddd d MMM, HH:mm")
+                        </time>
+                        &ndash; @booking.EndTime.ToString("HH:mm")
+                    </span>
+                </div>
+
+                <div>@booking.Topic</div>
+                <div class="text-muted small">@booking.RoomName</div>
+            </a>
+        }
+    </div>
+}

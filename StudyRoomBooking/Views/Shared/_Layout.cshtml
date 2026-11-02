@@ -32,6 +32,12 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Bookings" asp-action="Create">New booking</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Bookings" asp-action="MyBookings">My bookings</a>
+                            </li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" /> @* A method that renders a partial view. It acts as a placeholder for the login partial view. *@
                 </div>

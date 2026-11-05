@@ -271,6 +271,24 @@ namespace StudyRoomBooking.Migrations
                     b.ToTable("Messages");
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Models.Participation", b =>
+                {
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("BookingId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Participations");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Models.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -364,9 +382,30 @@ namespace StudyRoomBooking.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Models.Participation", b =>
+                {
+                    b.HasOne("StudyRoomBooking.Models.Booking", "Booking")
+                        .WithMany("Participations")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Models.Booking", b =>
                 {
                     b.Navigation("Messages");
+
+                    b.Navigation("Participations");
                 });
 
             modelBuilder.Entity("StudyRoomBooking.Models.Room", b =>

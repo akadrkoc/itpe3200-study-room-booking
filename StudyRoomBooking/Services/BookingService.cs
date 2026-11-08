@@ -60,4 +60,26 @@ public class BookingService
         }
         return JoinResult.Success;
     }
+
+    public async Task<bool> LeaveBookingAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+        if (booking == null)
+        {
+            return false;
+        }
+        if (booking.EndTime <= DateTime.Now)
+        {
+            return false;
+        }
+
+        var alreadyJoined = await _participationRepository.IsParticipatingAsync(bookingId, userId);
+        if (alreadyJoined != true)
+        {
+            return false;
+        }
+
+        return await _participationRepository.LeaveAsync(bookingId, userId);
+    }
+
 }

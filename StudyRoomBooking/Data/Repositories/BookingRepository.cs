@@ -37,6 +37,7 @@ public class BookingRepository : IBookingRepository
         {
             return await _db.Bookings
                 .Include(b => b.Room)
+                .AsNoTracking()
                 .FirstOrDefaultAsync(b => b.Id == id);
         }
         catch (Exception e)

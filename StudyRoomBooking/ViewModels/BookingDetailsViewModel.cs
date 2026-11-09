@@ -21,4 +21,16 @@ public class BookingDetailsViewModel
 
     // Empty form for writing a new message in this session
     public MessageFormViewModel NewMessage { get; set; } = new();
+
+    // PARTICIPATION
+    // Everyone who has joined, including the person who booked.
+    // The names are only shown to logged-in users, since they are email addresses.
+    public List<string> Participants { get; set; } = new();
+    public int ParticipantCount => Participants.Count;
+
+    // The person who booked counts as a participant.
+    public bool IsOwner { get; set; }
+    public bool IsParticipating { get; set; }
+    public bool HasEnded { get; set; }
+    public bool IsFull => ParticipantCount >= RoomCapacity;
 }

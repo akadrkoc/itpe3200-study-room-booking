@@ -45,6 +45,11 @@
 <section id="participants" class="mt-5" aria-labelledby="participantsHeading">
     <h2 id="participantsHeading" class="h4">Participants</h2>
 
+    @if (ViewData["ParticipantError"] is string participantError)
+    {
+        <div class="alert alert-danger" role="alert">@participantError</div>
+    }
+
     @* Result of joining or leaving, set by the controller *@
     @if (TempData["ParticipationMessage"] is string participationMessage)
     {

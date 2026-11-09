@@ -5,6 +5,7 @@ using StudyRoomBooking.Services;
 using StudyRoomBooking.ViewModels;
 using StudyRoomBooking.Models;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace StudyRoomBooking.Controllers;
 
@@ -13,19 +14,22 @@ public class BookingsController : Controller
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
     private readonly IMessageRepository _messageRepository;
+    private readonly IParticipationRepository _participationRepository;
     private readonly BookingService _bookingService;
     private readonly ILogger<BookingsController> _logger;
 
-      public BookingsController(
+    public BookingsController(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
         IMessageRepository messageRepository,
+        IParticipationRepository participationRepository,
         BookingService bookingService,
         ILogger<BookingsController> logger)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
         _messageRepository = messageRepository;
+        _participationRepository = participationRepository;
         _bookingService = bookingService;
         _logger = logger;
     }
@@ -150,11 +154,114 @@ public class BookingsController : Controller
                 .ToList();
         }
 
+        // PARTICIPATION
+        viewModel.IsOwner = IsOwner(booking);
+        viewModel.HasEnded = booking.EndTime <= DateTime.Now;
+
+        var participants = await _participationRepository.GetByBookingAsync(id);
+        if (participants == null)
+        {
+            // The booking is still shown, only the participants are missing
+            _logger.LogError("[BookingsController] participants could not be loaded in Details() for BookingId {BookingId}", id);
+            ViewData["ParticipantError"] = "The participants could not be loaded. Please try again later.";
+        }
+        else
+        {
+            viewModel.Participants = participants
+                .Select(p => p.User.UserName ?? string.Empty)
+                .ToList();
+
+            var userId = CurrentUserId();
+            viewModel.IsParticipating = userId != null && participants.Any(p => p.UserId == userId);
+        }
+
         // The form for a new message needs to know which booking it belongs to
         viewModel.NewMessage.BookingId = id;
 
         return View(viewModel);
     }
+
+    //** JOIN AND LEAVE **//
+    // POST: /Bookings/Join/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> Join(int id)
+    {
+        var userId = CurrentUserId();
+        if (userId == null)
+        {
+            return Challenge();
+        }
+
+        // The capacity rule and the other checks are in BookingService
+        var result = await _bookingService.JoinBookingAsync(id, userId);
+
+        if (result == JoinResult.BookingNotFound)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Join()", id);
+            return NotFound("Booking not found");
+        }
+
+        if (result == JoinResult.BookingFailed)
+        {
+            _logger.LogError("[BookingsController] joining failed in Join() for BookingId {BookingId}", id);
+        }
+
+        TempData["ParticipationMessage"] = result switch
+        {
+            JoinResult.Success => "You joined the session.",
+            JoinResult.AlreadyJoined => "You have already joined this session.",
+            JoinResult.BookingEnded => "This session has ended and can no longer be joined.",
+            JoinResult.BookingFull => "Sorry, this session is full.",
+            _ => "Something went wrong. Please try again."
+        };
+
+        return RedirectToAction(nameof(Details), "Bookings", new { id }, "participants");
+    }
+
+    // POST: /Bookings/Leave/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize]
+    public async Task<IActionResult> Leave(int id)
+    {
+        var userId = CurrentUserId();
+        if (userId == null)
+        {
+            return Challenge();
+        }
+
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        if (booking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Leave()", id);
+            return NotFound("Booking not found");
+        }
+
+        // The person who booked counts as a participant and cannot leave (decided by the group).
+        // If they can't come, they let the others know in the messages.
+        // Checked here on the server, so it also applies to requests sent without the page.
+        if (IsOwner(booking))
+        {
+            _logger.LogWarning("[BookingsController] owner tried to leave their own booking {BookingId}", id);
+            TempData["ParticipationMessage"] = "You booked this session, so you can't leave it. If you can't come, let the others know in the messages.";
+            return RedirectToAction(nameof(Details), "Bookings", new { id }, "participants");
+        }
+
+        var left = await _bookingService.LeaveBookingAsync(id, userId);
+        if (!left)
+        {
+            _logger.LogWarning("[BookingsController] leaving failed in Leave() for BookingId {BookingId}", id);
+        }
+
+        TempData["ParticipationMessage"] = left
+            ? "You left the session."
+            : "You could not leave the session. It may have ended, or you were not attending.";
+
+        return RedirectToAction(nameof(Details), "Bookings", new { id }, "participants");
+    }
+
     //** CREATE **//
     // GET: shows the empty form. roomId is set when coming from a room page.
     [Authorize]
@@ -231,6 +338,18 @@ public class BookingsController : Controller
             ModelState.AddModelError(string.Empty, "The booking could not be saved. Please try again.");
             await PopulateRoomsAsync(viewModel);
             return View(viewModel);
+        }
+
+        // The person who books counts as a participant (decided by the group),
+        // so they are added right away and take one of the seats.
+        var creatorId = CurrentUserId();
+        if (creatorId != null)
+        {
+            var joinResult = await _bookingService.JoinBookingAsync(booking.Id, creatorId);
+            if (joinResult != JoinResult.Success)
+            {
+                _logger.LogWarning("[BookingsController] creator could not be added to booking {BookingId}: {Result}", booking.Id, joinResult);
+            }
         }
 
         return RedirectToAction(nameof(Details), new { id = booking.Id });
@@ -366,7 +485,18 @@ public class BookingsController : Controller
             return Forbid();
         }
 
-        return View(ToDetailsViewModel(booking));
+        var viewModel = ToDetailsViewModel(booking);
+
+        // Used to warn the owner that the others will lose their spot
+        var participants = await _participationRepository.GetByBookingAsync(id);
+        if (participants != null)
+        {
+            viewModel.Participants = participants
+                .Select(p => p.User.UserName ?? string.Empty)
+                .ToList();
+        }
+
+        return View(viewModel);
     }
 
     // POST: the actual deletion. Same URL as the GET above.
@@ -438,5 +568,10 @@ public class BookingsController : Controller
     {
         var currentUser = User.Identity?.Name;
         return !string.IsNullOrWhiteSpace(currentUser) && string.Equals(currentUser, booking.CreatedBy, StringComparison.OrdinalIgnoreCase);
+    }
+    // The id of the logged-in user, or null if no one is logged in
+    private string? CurrentUserId()
+    {
+        return User.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 }

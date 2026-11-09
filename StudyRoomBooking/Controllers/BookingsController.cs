@@ -249,6 +249,12 @@ public class BookingsController : Controller
             return NotFound("Booking not found");
         }
 
+        if (!IsOwner(booking))
+        {
+            _logger.LogWarning("[BookingsController] user {User} attempted to edit booking {BookingId} without permission", User.Identity?.Name, id);
+            return Forbid();
+        }
+
         var viewModel = new BookingFormViewModel
         {
             Id = booking.Id,
@@ -285,6 +291,12 @@ public class BookingsController : Controller
         {
             _logger.LogWarning("[BookingsController] booking {BookingId} not found in Edit()", viewModel.Id);
             return NotFound("Booking not found");
+        }
+
+        if (!IsOwner(existingBooking))
+        {
+            _logger.LogWarning("[BookingsController] user {User} attempted to edit booking {BookingId} without permission", User.Identity?.Name, viewModel.Id);
+            return Forbid();
         }
 
         var roomId = viewModel.RoomId!.Value;
@@ -346,6 +358,14 @@ public class BookingsController : Controller
             _logger.LogWarning("[BookingsController] booking {BookingId} not found in Delete()", id);
             return NotFound("Booking not found");
         }
+
+        
+        if (!IsOwner(booking))
+        {
+            _logger.LogWarning("[BookingsController] user {User} attempted to delete booking {BookingId} without permission", User.Identity?.Name, id);
+            return Forbid();
+        }
+
         return View(ToDetailsViewModel(booking));
     }
 
@@ -355,6 +375,20 @@ public class BookingsController : Controller
     [Authorize]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
+
+ var booking = await _bookingRepository.GetByIdAsync(id);
+        if (booking == null)
+        {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in DeleteConfirmed()", id);
+            return NotFound("Booking not found");
+        }
+
+        if (!IsOwner(booking))
+        {
+            _logger.LogWarning("[BookingsController] user {User} attempted to delete booking {BookingId} without permission", User.Identity?.Name, id);
+            return Forbid();
+        }
+
         var deleted = await _bookingRepository.DeleteAsync(id);
 
         if (!deleted)
@@ -398,5 +432,11 @@ public class BookingsController : Controller
             RoomLocation = booking.Room?.Location ?? string.Empty,
             RoomCapacity = booking.Room?.Capacity ?? 0
         };
+    }
+
+    private bool IsOwner(Booking booking)
+    {
+        var currentUser = User.Identity?.Name;
+        return !string.IsNullOrWhiteSpace(currentUser) && string.Equals(currentUser, booking.CreatedBy, StringComparison.OrdinalIgnoreCase);
     }
 }

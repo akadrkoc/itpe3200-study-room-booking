@@ -7,10 +7,12 @@ namespace StudyRoomBooking.Services;
 public class BookingService
 {
     private readonly IBookingRepository _bookingRepository;
-
-    public BookingService(IBookingRepository bookingRepository)
+    private readonly IParticipationRepository _participationRepository;
+    public BookingService(IBookingRepository bookingRepository, IParticipationRepository participationRepository)
     {
         _bookingRepository = bookingRepository;
+        _participationRepository = participationRepository;
+
     }
 
     // True if the room is taken, false if it is free, null if the check failed, as mentioned in GitHub PR. 
@@ -19,4 +21,65 @@ public class BookingService
     {
         return await _bookingRepository.HasOverlapAsync(roomId, start, end, excludeBookingId);
     }
+
+    public async Task<JoinResult> JoinBookingAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+        if (booking == null)
+        {
+            return JoinResult.BookingNotFound;
+        }
+        if(booking.EndTime <= DateTime.Now)
+        {
+            return JoinResult.BookingEnded;
+        }
+
+        var alreadyJoined = await _participationRepository.IsParticipatingAsync(bookingId, userId);
+        if (alreadyJoined == null)
+        {
+            return JoinResult.BookingFailed;
+        }
+        if (alreadyJoined == true)
+        {
+            return JoinResult.AlreadyJoined;
+        }
+
+        var participants = await _participationRepository.GetByBookingAsync(bookingId);
+        if (participants == null || booking.Room == null)
+        {
+            return JoinResult.BookingFailed;
+        }
+
+        if (participants.Count() >= booking.Room.Capacity)
+        {
+            return JoinResult.BookingFull;
+        }
+        if (!await _participationRepository.JoinAsync(bookingId, userId))
+        {
+            return JoinResult.BookingFailed;
+        }
+        return JoinResult.Success;
+    }
+
+    public async Task<bool> LeaveBookingAsync(int bookingId, string userId)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(bookingId);
+        if (booking == null)
+        {
+            return false;
+        }
+        if (booking.EndTime <= DateTime.Now)
+        {
+            return false;
+        }
+
+        var alreadyJoined = await _participationRepository.IsParticipatingAsync(bookingId, userId);
+        if (alreadyJoined != true)
+        {
+            return false;
+        }
+
+        return await _participationRepository.LeaveAsync(bookingId, userId);
+    }
+
 }

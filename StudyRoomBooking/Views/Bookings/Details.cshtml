@@ -33,11 +33,76 @@
     <dd class="col-sm-9">@Model.CreatedBy</dd>
 </dl>
 
-<div class="d-flex gap-2">
-    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
-    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Cancel booking</a>
-</div>
+@* Only the person who booked can edit or cancel *@
+@if (Model.IsOwner)
+{
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Edit</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Cancel booking</a>
+    </div>
+}
 
+<section id="participants" class="mt-5" aria-labelledby="participantsHeading">
+    <h2 id="participantsHeading" class="h4">Participants</h2>
+
+    @if (ViewData["ParticipantError"] is string participantError)
+    {
+        <div class="alert alert-danger" role="alert">@participantError</div>
+    }
+
+    @* Result of joining or leaving, set by the controller *@
+    @if (TempData["ParticipationMessage"] is string participationMessage)
+    {
+        <div class="alert alert-info" role="status">@participationMessage</div>
+    }
+
+    <p>@Model.ParticipantCount of @Model.RoomCapacity seats taken</p>
+
+    @if (Model.HasEnded)
+    {
+        <p class="text-muted">This session has ended.</p>
+    }
+    else if (User.Identity?.IsAuthenticated != true)
+    {
+        <p>
+            <a asp-controller="Account" asp-action="Login"
+               asp-route-returnUrl="@Url.Action("Details", new { id = Model.Id })">Log in</a>
+            to join this session.
+        </p>
+    }
+    else if (Model.IsOwner)
+    {
+        <p>You booked this session.</p>
+    }
+    else if (Model.IsParticipating)
+    {
+        <form asp-action="Leave" asp-route-id="@Model.Id" method="post">
+            <p class="mb-2">You are attending this session.</p>
+            <button type="submit" class="btn btn-outline-secondary">Leave session</button>
+        </form>
+    }
+    else if (Model.IsFull)
+    {
+        <p>This session is full.</p>
+    }
+    else
+    {
+        <form asp-action="Join" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-primary">Join session</button>
+        </form>
+    }
+
+    @* Names are email addresses, so only logged-in users see them *@
+    @if (User.Identity?.IsAuthenticated == true && Model.Participants.Any())
+    {
+        <ul class="list-unstyled mt-3 mb-0">
+            @foreach (var participant in Model.Participants)
+            {
+                <li>@participant</li>
+            }
+        </ul>
+    }
+</section>
 
 <section id="messages" class="mt-5" aria-labelledby="messagesHeading">
     <h2 id="messagesHeading" class="h4">Messages</h2>

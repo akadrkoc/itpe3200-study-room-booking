@@ -9,6 +9,22 @@
     <p>Are you sure you want to cancel this booking? This cannot be undone.</p>
 </div>
 
+@{
+    // Only the owner can open this page, and they are one of the participants, so the warning only counts the others
+    var others = Model.Participants.Count(p =>
+        !string.Equals(p, User.Identity?.Name, StringComparison.OrdinalIgnoreCase));
+}
+
+@if (others > 0)
+{
+    <div class="alert alert-danger">
+        <p class="mb-0">
+            @others other @(others == 1 ? "participant" : "participants") will lose
+            @(others == 1 ? "their spot" : "their spots") in this session.
+        </p>
+    </div>
+}
+
 <dl class="row">
     <dt class="col-sm-3">Subject</dt>
     <dd class="col-sm-9">@Model.Subject &ndash; @Model.Topic</dd>

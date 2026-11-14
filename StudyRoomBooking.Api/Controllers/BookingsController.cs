@@ -1,0 +1,281 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using StudyRoomBooking.Api.DTOs;
+using StudyRoomBooking.Data.Repositories;
+using StudyRoomBooking.Models;
+using StudyRoomBooking.Services;
+using System.Security.Claims;
+
+namespace StudyRoomBooking.Api.Controllers;
+
+[ApiController]
+[Route("api/bookings")]
+public class BookingsController : ControllerBase
+{
+    private readonly IBookingRepository _bookingRepository;
+    private readonly IRoomRepository _roomRepository;
+    private readonly BookingService _bookingService;
+    private readonly ILogger<BookingsController> _logger;
+
+    public BookingsController(
+        IBookingRepository bookingRepository,
+        IRoomRepository roomRepository,
+        BookingService bookingService,
+        ILogger<BookingsController> logger)
+    {
+        _bookingRepository = bookingRepository;
+        _roomRepository = roomRepository;
+        _bookingService = bookingService;
+        _logger = logger;
+    }
+
+    // GET: /api/bookings
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<BookingDto>>> GetAll()
+    {
+        var bookings = await _bookingRepository.GetAllAsync();
+
+        if (bookings == null)
+        {
+            return StatusCode(500, "Could not load bookings.");
+        }
+
+        var result = bookings.Select(booking => new BookingDto
+        {
+            Id = booking.Id,
+            Subject = booking.Subject,
+            Topic = booking.Topic,
+            StartTime = booking.StartTime,
+            EndTime = booking.EndTime,
+            CreatedBy = booking.CreatedBy,
+            RoomId = booking.RoomId,
+            RoomName = booking.Room?.Name ?? string.Empty
+        });
+
+        return Ok(result);
+    }
+
+    // GET: /api/bookings/{id}
+    [HttpGet("{id}")]
+    public async Task<ActionResult<BookingDto>> GetById(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        var result = new BookingDto
+        {
+            Id = booking.Id,
+            Subject = booking.Subject,
+            Topic = booking.Topic,
+            StartTime = booking.StartTime,
+            EndTime = booking.EndTime,
+            CreatedBy = booking.CreatedBy,
+            RoomId = booking.RoomId,
+            RoomName = booking.Room?.Name ?? string.Empty
+        };
+
+        return Ok(result);
+    }
+
+    // POST: /api/bookings
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Create(CreateBookingDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var userName = User.Identity?.Name;
+
+        if (string.IsNullOrWhiteSpace(userId) ||
+            string.IsNullOrWhiteSpace(userName))
+        {
+            return Unauthorized();
+        }
+
+        if (dto.StartTime <= DateTime.Now ||
+            dto.EndTime <= dto.StartTime)
+        {
+            return BadRequest("Please select a valid future time range.");
+        }
+
+        var room = await _roomRepository.GetByIdAsync(dto.RoomId);
+
+        if (room == null)
+        {
+            return NotFound("Room not found.");
+        }
+
+        var overlap = await _bookingService.HasOverlapAsync(
+            dto.RoomId, dto.StartTime, dto.EndTime);
+
+        if (overlap == null)
+        {
+            return StatusCode(500, "Could not check room availability.");
+        }
+
+        if (overlap == true)
+        {
+            return Conflict("The room is already booked at this time.");
+        }
+
+        var booking = new Booking
+        {
+            Subject = dto.Subject,
+            Topic = dto.Topic,
+            StartTime = dto.StartTime,
+            EndTime = dto.EndTime,
+            RoomId = dto.RoomId,
+            CreatedBy = userName
+        };
+
+        var saved = await _bookingRepository.AddAsync(booking);
+
+        if (!saved)
+        {
+            return StatusCode(500, "Could not create booking.");
+        }
+
+        // The booking creator counts as a participant.
+        var joinResult = await _bookingService.JoinBookingAsync(
+            booking.Id, userId);
+
+        if (joinResult != JoinResult.Success)
+        {
+            _logger.LogError(
+                "Could not add creator to booking {BookingId}: {Result}",
+                booking.Id, joinResult);
+
+            // Try to remove the incomplete booking.
+            var deleted = await _bookingRepository.DeleteAsync(booking.Id);
+
+            if (!deleted)
+            {
+                _logger.LogError(
+                    "Could not roll back booking {BookingId}",
+                    booking.Id);
+            }
+
+            return StatusCode(500, "Could not complete booking creation.");
+        }
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = booking.Id },
+            new BookingDto
+            {
+                Id = booking.Id,
+                Subject = booking.Subject,
+                Topic = booking.Topic,
+                StartTime = booking.StartTime,
+                EndTime = booking.EndTime,
+                CreatedBy = booking.CreatedBy,
+                RoomId = booking.RoomId,
+                RoomName = room.Name
+            });
+    }
+    // PUT: /api/bookings/{id}
+    [HttpPut("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Update(int id, UpdateBookingDto dto)
+    {
+        var currentUser = User.Identity?.Name;
+
+        if (string.IsNullOrWhiteSpace(currentUser))
+        {
+            return Unauthorized();
+        }
+
+        var existingBooking = await _bookingRepository.GetByIdAsync(id);
+
+        if (existingBooking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        // Only the creator of the booking can update it.
+        if (!string.Equals(existingBooking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
+        {
+            return Forbid();
+        }
+
+        if (dto.StartTime <= DateTime.Now ||
+            dto.EndTime <= dto.StartTime)
+        {
+            return BadRequest("Please select a valid future time range.");
+        }
+
+        var room = await _roomRepository.GetByIdAsync(dto.RoomId);
+
+        if (room == null)
+        {
+            return NotFound("Room not found.");
+        }
+
+        var overlap = await _bookingService.HasOverlapAsync(
+            dto.RoomId, dto.StartTime, dto.EndTime, id);
+
+        if (overlap == null)
+        {
+            return StatusCode(500, "Could not check room availability.");
+        }
+
+        if (overlap == true)
+        {
+            return Conflict("The room is already booked at this time.");
+        }
+
+        existingBooking.Subject = dto.Subject;
+        existingBooking.Topic = dto.Topic;
+        existingBooking.StartTime = dto.StartTime;
+        existingBooking.EndTime = dto.EndTime;
+        existingBooking.RoomId = dto.RoomId;
+
+        // Update the booking in the repository
+        var updated = await _bookingRepository.UpdateAsync(existingBooking);
+
+        if (!updated)
+        {
+            return StatusCode(500, "Could not update booking.");
+        }
+
+        return NoContent();
+    }
+
+    // DELETE: /api/bookings/{id}
+    [HttpDelete("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var currentUser = User.Identity?.Name;
+
+        if (string.IsNullOrWhiteSpace(currentUser))
+        {
+            return Unauthorized();
+        }
+
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        // Only the creator of the booking can delete it.
+        if (!string.Equals(booking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
+        {
+            return Forbid();
+        }
+
+        var deleted = await _bookingRepository.DeleteAsync(id);
+
+        if (!deleted)
+        {
+            return StatusCode(500, "Could not delete booking.");
+        }
+
+        return NoContent();
+    }
+}

@@ -15,6 +15,7 @@ public class RoomsController : ControllerBase
         _roomRepository = roomRepository;
     }
 
+    // GET: /api/rooms
     [HttpGet]
     public async Task<ActionResult<IEnumerable<RoomDto>>> GetAll()
     {
@@ -32,6 +33,28 @@ public class RoomsController : ControllerBase
             Location = room.Location,
             Capacity = room.Capacity
         });
+
+        return Ok(result);
+    }
+
+    // GET: /api/rooms/{id}
+    [HttpGet("{id}")]
+    public async Task<ActionResult<RoomDto>> GetById(int id)
+    {
+        var room = await _roomRepository.GetByIdAsync(id);
+
+        if (room == null)
+        {
+            return NotFound("Room not found.");
+        }
+
+        var result = new RoomDto
+        {
+            Id = room.Id,
+            Name = room.Name,
+            Location = room.Location,
+            Capacity = room.Capacity
+        };
 
         return Ok(result);
     }

@@ -5,11 +5,11 @@ namespace StudyRoomBooking.Api.DTOs;
 public class CreateBookingDto
 {
     [Required]
-    [StringLength(100)]
+    [StringLength(20)]
     public string Subject { get; set; } = string.Empty;
 
     [Required]
-    [StringLength(500)]
+    [StringLength(100)]
     public string Topic { get; set; } = string.Empty;
 
     [Required]

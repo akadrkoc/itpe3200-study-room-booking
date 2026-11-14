@@ -33,11 +33,15 @@ public class BookingsController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BookingDto>>> GetAll()
     {
-        var bookings = await _bookingRepository.GetAllAsync();
+        // Show upcoming bookings only.
+        var bookings = await _bookingRepository.GetUpcomingAsync(DateTime.Today);
 
         if (bookings == null)
         {
-            return StatusCode(500, "Could not load bookings.");
+            _logger.LogError(
+                "[BookingsController] GetUpcomingAsync() failed in GetAll()");
+
+            return StatusCode(500, "Could not retrieve upcoming bookings.");
         }
 
         var result = bookings.Select(booking => new BookingDto
@@ -113,6 +117,10 @@ public class BookingsController : ControllerBase
 
         if (overlap == null)
         {
+            _logger.LogError(
+                "[BookingsController] Overlap check failed in Create() for RoomId {RoomId}",
+                dto.RoomId);
+
             return StatusCode(500, "Could not check room availability.");
         }
 
@@ -135,6 +143,10 @@ public class BookingsController : ControllerBase
 
         if (!saved)
         {
+            _logger.LogError(
+                "[BookingsController] Failed to create booking for RoomId {RoomId}",
+                dto.RoomId);
+
             return StatusCode(500, "Could not create booking.");
         }
 
@@ -219,6 +231,10 @@ public class BookingsController : ControllerBase
 
         if (overlap == null)
         {
+            _logger.LogError(
+                "[BookingsController] Overlap check failed in Update() for BookingId {BookingId}",
+                id);
+
             return StatusCode(500, "Could not check room availability.");
         }
 
@@ -232,12 +248,18 @@ public class BookingsController : ControllerBase
         existingBooking.StartTime = dto.StartTime;
         existingBooking.EndTime = dto.EndTime;
         existingBooking.RoomId = dto.RoomId;
+        // Avoid updating the old Room navigation property.
+        existingBooking.Room = null;
 
         // Update the booking in the repository
         var updated = await _bookingRepository.UpdateAsync(existingBooking);
 
         if (!updated)
         {
+            _logger.LogError(
+                "[BookingsController] Failed to update booking {BookingId}",
+                id);
+
             return StatusCode(500, "Could not update booking.");
         }
 
@@ -273,6 +295,10 @@ public class BookingsController : ControllerBase
 
         if (!deleted)
         {
+            _logger.LogError(
+                "[BookingsController] Failed to delete booking {BookingId}",
+                id);
+
             return StatusCode(500, "Could not delete booking.");
         }
 

@@ -4,3 +4,6 @@ import { apiRequest } from './apiClient.js'
 export function getRooms() {
   return apiRequest('/api/rooms')
 }
+export function getRoomById(id) {
+  return apiRequest(`/api/rooms/${id}`)
+}

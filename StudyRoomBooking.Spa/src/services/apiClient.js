@@ -9,8 +9,11 @@ export async function apiRequest(path, options = {}) {
     ...options,
   })
 
+  // The status is kept, so a page can tell "not found" apart from other errors
   if (!response.ok) {
-    throw new Error(`Request failed (status ${response.status})`)
+    const error = new Error(`Request failed (status ${response.status})`)
+    error.status = response.status
+    throw error
   }
 
   // 204 No Content has no body to read, for example after a delete

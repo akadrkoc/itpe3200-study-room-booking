@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { Alert, Card, Col, Row, Spinner } from 'react-bootstrap'
 import { getRooms } from '../services/roomService.js'
 
@@ -34,10 +35,12 @@ function RoomListPage() {
           {rooms.map((room) => (
             <Col key={room.id}>
               <Card className="h-100">
-                <Card.Body>
+                <Card.Body className="d-flex flex-column">
                   <Card.Title as="h2" className="h5">{room.name}</Card.Title>
                   <Card.Text className="mb-1">{room.location}</Card.Text>
                   <Card.Text className="text-muted">Seats {room.capacity}</Card.Text>
+                  <Link className="btn btn-primary mt-auto align-self-start" to={`/rooms/${room.id}`}> 
+                    View details <span className="visually-hidden"> for {room.name}</span></Link>
                 </Card.Body>
               </Card>
             </Col>

@@ -16,15 +16,18 @@ public class BookingsController : ControllerBase
     private readonly IRoomRepository _roomRepository;
     private readonly BookingService _bookingService;
     private readonly ILogger<BookingsController> _logger;
+    private readonly IParticipationRepository _participationRepository;
 
     public BookingsController(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
+        IParticipationRepository participationRepository,
         BookingService bookingService,
         ILogger<BookingsController> logger)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
+        _participationRepository = participationRepository;
         _bookingService = bookingService;
         _logger = logger;
     }
@@ -378,5 +381,35 @@ public class BookingsController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    // GET: /api/bookings/{id}/participants
+    [HttpGet("{id}/participants")]
+    public async Task<ActionResult<IEnumerable<ParticipantDto>>> GetParticipants(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        var participants = await _participationRepository.GetByBookingAsync(id);
+
+        if (participants == null)
+        {
+            _logger.LogError(
+                "[BookingsController] Failed to load participants for BookingId {BookingId}",
+                id);
+
+            return StatusCode(500, "Could not load participants.");
+        }
+
+        var result = participants.Select(participant => new ParticipantDto
+        {
+            Name = participant.User.UserName ?? string.Empty
+        });
+
+        return Ok(result);
     }
 }

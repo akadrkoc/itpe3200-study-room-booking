@@ -16,15 +16,18 @@ public class BookingsController : ControllerBase
     private readonly IRoomRepository _roomRepository;
     private readonly BookingService _bookingService;
     private readonly ILogger<BookingsController> _logger;
+    private readonly IParticipationRepository _participationRepository;
 
     public BookingsController(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
+        IParticipationRepository participationRepository,
         BookingService bookingService,
         ILogger<BookingsController> logger)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
+        _participationRepository = participationRepository;
         _bookingService = bookingService;
         _logger = logger;
     }
@@ -303,5 +306,110 @@ public class BookingsController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    // POST: /api/bookings/{id}/join
+    [HttpPost("{id}/join")]
+    [Authorize]
+    public async Task<IActionResult> Join(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Unauthorized();
+        }
+
+        var result = await _bookingService.JoinBookingAsync(id, userId);
+
+        return result switch
+        {
+        JoinResult.Success => NoContent(),
+        JoinResult.BookingNotFound => NotFound("Booking not found."),
+        JoinResult.BookingEnded => BadRequest("This booking has already ended."),
+        JoinResult.AlreadyJoined => Conflict("You have already joined this booking."),
+        JoinResult.BookingFull => Conflict("This booking is full."),
+        _ => JoinFailed(id)
+        };
+    }
+
+    private IActionResult JoinFailed(int bookingId)
+    {
+        _logger.LogError(
+            "[BookingsController] Failed to join booking {BookingId}",
+            bookingId);
+
+        return StatusCode(500, "Could not join booking.");
+    }
+
+    // POST: /api/bookings/{id}/leave
+    [HttpPost("{id}/leave")]
+    [Authorize]
+    public async Task<IActionResult> Leave(int id)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var currentUser = User.Identity?.Name;
+
+        if (string.IsNullOrWhiteSpace(userId) ||
+            string.IsNullOrWhiteSpace(currentUser))
+        {
+            return Unauthorized();
+        }
+
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        // The booking creator counts as a participant and cannot leave.
+        if (string.Equals(booking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
+        {
+            return Conflict("You cannot leave your own booking.");
+        }
+
+        var left = await _bookingService.LeaveBookingAsync(id, userId);
+
+        if (!left)
+        {
+            _logger.LogWarning(
+                "[BookingsController] Could not leave booking {BookingId}",
+                id);
+
+            return BadRequest("Could not leave booking. It may have ended, or you were not participating.");
+        }
+
+        return NoContent();
+    }
+
+    // GET: /api/bookings/{id}/participants
+    [HttpGet("{id}/participants")]
+    public async Task<ActionResult<IEnumerable<ParticipantDto>>> GetParticipants(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found.");
+        }
+
+        var participants = await _participationRepository.GetByBookingAsync(id);
+
+        if (participants == null)
+        {
+            _logger.LogError(
+                "[BookingsController] Failed to load participants for BookingId {BookingId}",
+                id);
+
+            return StatusCode(500, "Could not load participants.");
+        }
+
+        var result = participants.Select(participant => new ParticipantDto
+        {
+            Name = participant.User.UserName ?? string.Empty
+        });
+
+        return Ok(result);
     }
 }

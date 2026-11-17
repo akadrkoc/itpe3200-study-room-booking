@@ -135,7 +135,7 @@
             }    
 
             [Fact]
-            public async Task HasOverlapAsync_WhenOEditing_ReturnsTrue()
+            public async Task HasOverlapAsync_WhenEditing_ReturnsTrue()
             {
                 var mockBookingRepository = Substitute.For<IBookingRepository>();
                 var mockParticipationRepository = Substitute.For<IParticipationRepository>();

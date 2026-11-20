@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Alert, ListGroup, Spinner } from 'react-bootstrap'
+import { Alert, ListGroup } from 'react-bootstrap'
 import { getBookings } from '../services/bookingService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
+import LoadingMessage from '../shared/LoadingMessage.jsx'
 
 // Same layout as Bookings/Index in Subapp 1
 function BookingListPage() {
@@ -15,12 +16,7 @@ function BookingListPage() {
     <>
       <h1>Bookings</h1>
 
-      {isPending && (
-        <div role="status" className="d-flex align-items-center gap-2">
-          <Spinner animation="border" size="sm" aria-hidden="true" />
-          <span>Loading bookings…</span>
-        </div>
-      )}
+      {isPending && <LoadingMessage text="Loading bookings…" />}
 
       {isError && (
         <Alert variant="danger" role="alert">

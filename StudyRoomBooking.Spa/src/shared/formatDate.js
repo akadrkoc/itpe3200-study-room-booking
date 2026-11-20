@@ -19,3 +19,12 @@ export function formatDateTime(value) {
 export function formatTime(value) {
   return timeOnly.format(new Date(value))
 }
+
+// Value for <input type="datetime-local">, for example "2026-11-21T14:00".
+// Works both for dates from the API and for Date objects.
+export function toDateTimeInput(value) {
+  const date = new Date(value)
+  const pad = (number) => String(number).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

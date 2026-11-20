@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Alert, Card, Col, Row, Spinner } from 'react-bootstrap'
+import { Alert, Card, Col, Row } from 'react-bootstrap'
 import { getRooms } from '../services/roomService.js'
+import LoadingMessage from '../shared/LoadingMessage.jsx'
 
 function RoomListPage() {
   const { data: rooms, isPending, isError } = useQuery({
@@ -13,12 +14,7 @@ function RoomListPage() {
     <>
       <h1>Study Rooms</h1>
 
-      {isPending && (
-        <div role="status" className="d-flex align-items-center gap-2">
-          <Spinner animation="border" size="sm" aria-hidden="true" />
-          <span>Loading rooms…</span>
-        </div>
-      )}
+      {isPending && <LoadingMessage text="Loading rooms…" />}
 
       {isError && (
         <Alert variant="danger" role="alert">

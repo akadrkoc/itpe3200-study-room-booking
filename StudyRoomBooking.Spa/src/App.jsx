@@ -7,6 +7,10 @@ import BookingListPage from './bookings/BookingListPage.jsx'
 import BookingDetailsPage from './bookings/BookingDetailsPage.jsx'
 import LoginPage from './auth/LoginPage.jsx'
 import RegisterPage from './auth/RegisterPage.jsx'
+import ProtectedRoute from './auth/ProtectedRoute.jsx'
+import BookingCreatePage from './bookings/BookingCreatePage.jsx'
+import BookingEditPage from './bookings/BookingEditPage.jsx'
+import BookingDeletePage from './bookings/BookingDeletePage.jsx'
 
 // Which page is shown for which address
 function App() {
@@ -21,6 +25,13 @@ function App() {
         <Route path="bookings/:id" element={<BookingDetailsPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+
+        {/* Pages that need a logged-in user */}
+        <Route element={<ProtectedRoute />}>
+          <Route path="bookings/new" element={<BookingCreatePage />} />
+          <Route path="bookings/:id/edit" element={<BookingEditPage />} />
+          <Route path="bookings/:id/delete" element={<BookingDeletePage />} />
+        </Route>
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

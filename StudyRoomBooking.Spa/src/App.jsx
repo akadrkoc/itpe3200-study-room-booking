@@ -5,6 +5,8 @@ import RoomListPage from './rooms/RoomListPage.jsx'
 import RoomDetailsPage from './rooms/RoomDetailsPage.jsx'
 import BookingListPage from './bookings/BookingListPage.jsx'
 import BookingDetailsPage from './bookings/BookingDetailsPage.jsx'
+import LoginPage from './auth/LoginPage.jsx'
+import RegisterPage from './auth/RegisterPage.jsx'
 
 // Which page is shown for which address
 function App() {
@@ -17,8 +19,10 @@ function App() {
         <Route path="rooms/:id" element={<RoomDetailsPage />} />
         <Route path="bookings" element={<BookingListPage />} />
         <Route path="bookings/:id" element={<BookingDetailsPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
 
-        <Route path="*" element={<NotFoundPage />} /> 
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

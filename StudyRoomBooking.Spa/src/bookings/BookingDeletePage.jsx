@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Alert, Button } from 'react-bootstrap'
-import { isOwner } from './ownership.js'
+import { isOwner, sameUser } from './ownership.js'
 import { useAuth } from '../auth/useAuth.js'
 import { deleteBooking, getBookingById, getParticipants } from '../services/bookingService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
@@ -29,8 +29,7 @@ function BookingDeletePage() {
 
   // Only the owner can open this page, and they are one of the participants,
   // so the warning only counts the others (same as Subapp 1)
-  const others = (participants ?? []).filter((p) =>
-    p.name.toLowerCase() !== user.name.toLowerCase()).length
+  const others = (participants ?? []).filter((p) => !sameUser(p.name, user?.name)).length
 
   const mutation = useMutation({
     mutationFn: () => deleteBooking(id),

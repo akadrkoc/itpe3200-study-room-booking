@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Alert, Button } from 'react-bootstrap'
-import { isOwner } from './ownership.js'
+import { isOwner, sameUser } from './ownership.js'
 import { useAuth } from '../auth/useAuth.js'
 import { getParticipants, joinBooking, leaveBooking } from '../services/bookingService.js'
 import { getErrorMessages } from '../shared/errorMessages.js'
@@ -52,8 +52,7 @@ function ParticipantsSection({ booking }) {
   const participants = participantsQuery.data ?? []
   const hasEnded = new Date(booking.endTime) <= new Date()
   const owner = isOwner(booking, user)
-  const isParticipating = !!user &&
-    participants.some((p) => p.name.toLowerCase() === user.name.toLowerCase())
+  const isParticipating = !!user && participants.some((p) => sameUser(p.name, user.name))
   const isFull = booking.participantCount >= booking.roomCapacity
   const busy = joinMutation.isPending || leaveMutation.isPending
 

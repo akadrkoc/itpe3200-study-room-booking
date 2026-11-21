@@ -11,6 +11,8 @@ import ProtectedRoute from './auth/ProtectedRoute.jsx'
 import BookingCreatePage from './bookings/BookingCreatePage.jsx'
 import BookingEditPage from './bookings/BookingEditPage.jsx'
 import BookingDeletePage from './bookings/BookingDeletePage.jsx'
+import MessageEditPage from './messages/MessageEditPage.jsx'
+import MessageDeletePage from './messages/MessageDeletePage.jsx'
 
 // Which page is shown for which address
 function App() {
@@ -31,6 +33,8 @@ function App() {
           <Route path="bookings/new" element={<BookingCreatePage />} />
           <Route path="bookings/:id/edit" element={<BookingEditPage />} />
           <Route path="bookings/:id/delete" element={<BookingDeletePage />} />
+          <Route path="messages/:id/edit" element={<MessageEditPage />} />
+          <Route path="messages/:id/delete" element={<MessageDeletePage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

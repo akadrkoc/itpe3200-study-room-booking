@@ -27,3 +27,16 @@ export function updateBooking(id, booking) {
 export function deleteBooking(id) {
   return apiRequest(`/api/bookings/${id}`, { method: 'DELETE' })
 }
+
+// Names of everyone who has joined. Needs a logged-in user, since the names are email addresses.
+export function getParticipants(id) {
+  return apiRequest(`/api/bookings/${id}/participants`)
+}
+
+export function joinBooking(id) {
+  return apiRequest(`/api/bookings/${id}/join`, { method: 'POST' })
+}
+
+export function leaveBooking(id) {
+  return apiRequest(`/api/bookings/${id}/leave`, { method: 'POST' })
+}

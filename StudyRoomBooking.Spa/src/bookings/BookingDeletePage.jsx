@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Alert, Button } from 'react-bootstrap'
 import { isOwner } from './ownership.js'
 import { useAuth } from '../auth/useAuth.js'
-import { deleteBooking, getBookingById } from '../services/bookingService.js'
+import { deleteBooking, getBookingById, getParticipants } from '../services/bookingService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
 import { getErrorMessages } from '../shared/errorMessages.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
@@ -20,6 +20,17 @@ function BookingDeletePage() {
     queryFn: () => getBookingById(id),
     retry: (failureCount, err) => err.status !== 404 && failureCount < 2,
   })
+
+  // Used to warn the owner that the others will lose their spot
+  const { data: participants } = useQuery({
+    queryKey: ['bookings', id, 'participants'],
+    queryFn: () => getParticipants(id),
+  })
+
+  // Only the owner can open this page, and they are one of the participants,
+  // so the warning only counts the others (same as Subapp 1)
+  const others = (participants ?? []).filter((p) =>
+    p.name.toLowerCase() !== user.name.toLowerCase()).length
 
   const mutation = useMutation({
     mutationFn: () => deleteBooking(id),
@@ -57,6 +68,13 @@ function BookingDeletePage() {
           <Alert variant="warning">
             Are you sure you want to cancel this booking? This cannot be undone.
           </Alert>
+
+          {others > 0 && (
+            <Alert variant="danger">
+              {others} other {others === 1 ? 'participant' : 'participants'} will lose
+              {others === 1 ? ' their spot' : ' their spots'} in this session.
+            </Alert>
+          )}
 
           <dl className="row">
             <dt className="col-sm-3">Subject</dt>

@@ -64,7 +64,7 @@ public class BookingsController : ControllerBase
 
     // GET: /api/bookings/{id}
     [HttpGet("{id}")]
-    public async Task<ActionResult<BookingDto>> GetById(int id)
+    public async Task<ActionResult<BookingDetailsDto>> GetById(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
 
@@ -73,7 +73,19 @@ public class BookingsController : ControllerBase
             return NotFound("Booking not found.");
         }
 
-        var result = new BookingDto
+        // The number of participants is shown to everyone, the names only to logged-in users
+        var participants = await _participationRepository.GetByBookingAsync(id);
+
+        if (participants == null)
+        {
+            _logger.LogError(
+                "[BookingsController] Failed to load participants in GetById() for BookingId {BookingId}",
+                id);
+
+            return StatusCode(500, "Could not load booking.");
+        }
+
+        var result = new BookingDetailsDto
         {
             Id = booking.Id,
             Subject = booking.Subject,
@@ -82,7 +94,9 @@ public class BookingsController : ControllerBase
             EndTime = booking.EndTime,
             CreatedBy = booking.CreatedBy,
             RoomId = booking.RoomId,
-            RoomName = booking.Room?.Name ?? string.Empty
+            RoomName = booking.Room?.Name ?? string.Empty,
+            RoomCapacity = booking.Room?.Capacity ?? 0,
+            ParticipantCount = participants.Count()
         };
 
         return Ok(result);
@@ -384,7 +398,9 @@ public class BookingsController : ControllerBase
     }
 
     // GET: /api/bookings/{id}/participants
+    // Names are email addresses, so only logged-in users can see them
     [HttpGet("{id}/participants")]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<ParticipantDto>>> GetParticipants(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);

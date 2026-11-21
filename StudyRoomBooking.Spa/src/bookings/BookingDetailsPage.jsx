@@ -2,12 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { Alert } from 'react-bootstrap'
 import { isOwner } from './ownership.js'
+import ParticipantsSection from './ParticipantsSection.jsx'
+import MessagesSection from '../messages/MessagesSection.jsx'
 import { useAuth } from '../auth/useAuth.js'
 import { getBookingById } from '../services/bookingService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
 
-// Same content as Bookings/Details in Subapp 1 (without join, leave and messages for now)
+// Same content as Bookings/Details in Subapp 1
 function BookingDetailsPage() {
   const { id } = useParams()
   const { user } = useAuth()
@@ -65,6 +67,9 @@ function BookingDetailsPage() {
               </Link>
             </div>
           )}
+
+          <ParticipantsSection booking={booking} />
+          <MessagesSection bookingId={booking.id} />
         </>
       )}
     </>

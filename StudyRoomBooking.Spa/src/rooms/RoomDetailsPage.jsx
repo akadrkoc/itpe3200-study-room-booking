@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
-import { Alert, Spinner } from 'react-bootstrap'
+import { Alert } from 'react-bootstrap'
 import { getRoomById } from '../services/roomService.js'
+import LoadingMessage from '../shared/LoadingMessage.jsx'
 
 // Same content as Rooms/Details in Subapp 1
 function RoomDetailsPage() {
@@ -18,12 +19,7 @@ function RoomDetailsPage() {
     <>
       <p><Link to="/rooms">&larr; All rooms</Link></p>
 
-      {isPending && (
-        <div role="status" className="d-flex align-items-center gap-2">
-          <Spinner animation="border" size="sm" aria-hidden="true" />
-          <span>Loading room…</span>
-        </div>
-      )}
+      {isPending && <LoadingMessage text="Loading room…" />}
 
       {isError && error.status === 404 && (
         <Alert variant="warning" role="alert">This room could not be found.</Alert>
@@ -40,6 +36,9 @@ function RoomDetailsPage() {
           <h1>{room.name}</h1>
           <p className="text-muted mb-1">{room.location}</p>
           <p>Capacity: {room.capacity}</p>
+
+          {/* Logged-out users are sent to the login page first */}
+          <Link className="btn btn-primary" to={`/bookings/new?roomId=${room.id}`}>Book this room</Link>
         </>
       )}
     </>

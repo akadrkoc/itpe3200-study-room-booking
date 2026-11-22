@@ -1,8 +1,11 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { Container, Nav, Navbar } from 'react-bootstrap'
+import { Button, Container, Nav, Navbar } from 'react-bootstrap'
+import { useAuth } from '../auth/useAuth.js'
 
 // The frame around every page, same as _Layout.cshtml in Subapp 1
 function Layout() {
+  const { user, logout } = useAuth()
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
@@ -17,6 +20,21 @@ function Layout() {
                 <Nav.Link as={NavLink} to="/rooms">Rooms</Nav.Link>
                 <Nav.Link as={NavLink} to="/bookings">Bookings</Nav.Link>
                 <Nav.Link as={NavLink} to="/bookings/new">New booking</Nav.Link>
+              </Nav>
+
+              {/* Same as _LoginPartial in Subapp 1 */}
+              <Nav className="ms-sm-3 align-items-sm-center gap-2">
+                {user ? (
+                  <>
+                    <Navbar.Text>Hello {user.name}!</Navbar.Text>
+                    <Button variant="outline-light" size="sm" onClick={logout}>Log out</Button>
+                  </>
+                ) : (
+                  <>
+                    <Nav.Link as={NavLink} to="/login">Log in</Nav.Link>
+                    <Nav.Link as={NavLink} to="/register">Register</Nav.Link>
+                  </>
+                )}
               </Nav>
             </Navbar.Collapse>
           </Container>

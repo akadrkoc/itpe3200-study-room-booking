@@ -3,16 +3,25 @@
 
 const API_URL = import.meta.env.VITE_API_URL
 
-export async function apiRequest(path, options = {}) {
-  const response = await fetch(`${API_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  })
+// Where the login token is stored in the browser
+export const TOKEN_KEY = 'token'
 
-  // The status is kept, so a page can tell "not found" apart from other errors
+export async function apiRequest(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...options.headers }
+
+  // Logged-in users send their token, so the API knows who they are
+  const token = localStorage.getItem(TOKEN_KEY)
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(`${API_URL}${path}`, { ...options, headers })
+
+  // The status and the body are kept, so a page can show the right message
   if (!response.ok) {
     const error = new Error(`Request failed (status ${response.status})`)
     error.status = response.status
+    error.body = await readBody(response)
     throw error
   }
 
@@ -22,4 +31,14 @@ export async function apiRequest(path, options = {}) {
   }
 
   return response.json()
+}
+
+// The API answers errors with either JSON or plain text
+async function readBody(response) {
+  const text = await response.text()
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
 }

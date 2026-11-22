@@ -47,6 +47,22 @@ public class RoomRepository : IRoomRepository
             return null;
         }
     }
+        public async Task<bool?> ExistsAsync(int id)
+    {
+        try
+        {
+            return await _db.Rooms.AnyAsync(r => r.Id == id);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError(
+                e,
+                "[RoomRepository] Failed to check if RoomId {RoomId} exists",
+                id);
+
+            return null;
+        }
+    }
 
     // Null filters are ignored. Start and end must be provided together.
     public async Task<IEnumerable<Room>?> SearchAsync(DateTime? start, DateTime? end, int? minCapacity, string? location)

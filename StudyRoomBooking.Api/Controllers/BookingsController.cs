@@ -222,9 +222,19 @@ public class BookingsController : ControllerBase
             return BadRequest("Please select a valid future time range.");
         }
 
-        var room = await _roomRepository.GetByIdAsync(dto.RoomId);
+        // Check room existence without loading or tracking its bookings.
+        var roomExists = await _roomRepository.ExistsAsync(dto.RoomId);
 
-        if (room == null)
+        if (roomExists == null)
+        {
+            _logger.LogError(
+                "[BookingsController] failed to check room existence in Update() for RoomId {RoomId}",
+                dto.RoomId);
+
+            return StatusCode(500, "Could not check room existence.");
+        }
+
+        if (roomExists == false)
         {
             return NotFound("Room not found.");
         }

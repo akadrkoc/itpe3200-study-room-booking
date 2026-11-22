@@ -9,6 +9,7 @@ public interface IRoomRepository
 {
     Task<IEnumerable<Room>?> GetAllAsync();
     Task<Room?> GetByIdAsync(int id);
+    Task<bool?> ExistsAsync(int id);
     Task<bool> AddAsync(Room room);
     Task<bool> UpdateAsync(Room room);
     Task<bool> DeleteAsync(int id);

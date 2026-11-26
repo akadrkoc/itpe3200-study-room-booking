@@ -116,19 +116,23 @@ public class RoomRepository : IRoomRepository
     {
         try
         {
-            // Missing room is not an error, so it is not logged.
-            if (!await _db.Rooms.AnyAsync(r => r.Id == room.Id))
+            var existingRoom = await _db.Rooms.FindAsync(room.Id);
+
+            if (existingRoom is null)
             {
                 return false;
             }
 
-            _db.Rooms.Update(room);
+            existingRoom.Name = room.Name;
+            existingRoom.Location = room.Location;
+            existingRoom.Capacity = room.Capacity;
+
             await _db.SaveChangesAsync();
             return true;
         }
         catch (Exception e)
         {
-            _logger.LogError("[RoomRepository] failed to update RoomId {RoomId}, error message: {e}", room.Id, e.Message);
+            _logger.LogError(e, "[RoomRepository] Failed to update RoomId {RoomId}", room.Id);
             return false;
         }
     }

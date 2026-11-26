@@ -38,7 +38,15 @@ function RoomDetailsPage() {
           <p>Capacity: {room.capacity}</p>
 
           {/* Logged-out users are sent to the login page first */}
-          <Link className="btn btn-primary" to={`/bookings/new?roomId=${room.id}`}>Book this room</Link>
+          <div className="d-flex flex-wrap gap-2">
+            <Link className="btn btn-primary" to={`/bookings/new?roomId=${room.id}`}
+              >Book this room</Link>
+
+            <Link className="btn btn-outline-secondary" to={`/rooms/${room.id}/edit`}
+              >Edit room</Link>
+            <Link className="btn btn-outline-danger" to={`/rooms/${room.id}/delete`}
+              >Delete room</Link>
+          </div>
         </>
       )}
     </>

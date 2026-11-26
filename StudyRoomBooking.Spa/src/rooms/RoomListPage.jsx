@@ -22,6 +22,12 @@ function RoomListPage() {
     <>
       <h1>Study Rooms</h1>
 
+      <div className="mb-3">
+        <Link className="btn btn-primary" to="/rooms/new">
+          Add a new room
+        </Link>
+      </div>
+
       {/* Same search fields as Rooms/Index in Subapp 1. The list updates while typing. */}
       <Form className="mb-3" role="search" aria-label="Room search" onSubmit={(e) => e.preventDefault()}>
         <Row className="g-3 align-items-end">

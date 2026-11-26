@@ -13,6 +13,9 @@ import BookingEditPage from './bookings/BookingEditPage.jsx'
 import BookingDeletePage from './bookings/BookingDeletePage.jsx'
 import MessageEditPage from './messages/MessageEditPage.jsx'
 import MessageDeletePage from './messages/MessageDeletePage.jsx'
+import RoomCreatePage from './rooms/RoomCreatePage.jsx'
+import RoomEditPage from './rooms/RoomEditPage.jsx'
+import RoomDeletePage from './rooms/RoomDeletePage.jsx'
 
 // Which page is shown for which address
 function App() {
@@ -35,6 +38,9 @@ function App() {
           <Route path="bookings/:id/delete" element={<BookingDeletePage />} />
           <Route path="messages/:id/edit" element={<MessageEditPage />} />
           <Route path="messages/:id/delete" element={<MessageDeletePage />} />
+          <Route path="rooms/new" element={<RoomCreatePage />} />
+          <Route path="rooms/:id/edit" element={<RoomEditPage />} />
+          <Route path="rooms/:id/delete" element={<RoomDeletePage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -11,10 +11,14 @@ namespace StudyRoomBooking.Api.Controllers;
 public class RoomsController : ControllerBase
 {
     private readonly IRoomRepository _roomRepository;
+    private readonly ILogger<RoomsController> _logger;
 
-    public RoomsController(IRoomRepository roomRepository)
+    public RoomsController(
+        IRoomRepository roomRepository,
+        ILogger<RoomsController> logger)
     {
         _roomRepository = roomRepository;
+        _logger = logger;
     }
 
     // GET: /api/rooms
@@ -77,6 +81,7 @@ public async Task<IActionResult> Create(CreateRoomDto dto)
 
     if (!created)
     {
+        _logger.LogError("[RoomsController] Failed to create room: {RoomName}", room.Name);
         return StatusCode(500, "Could not create room.");
     }
 
@@ -111,6 +116,7 @@ public async Task<IActionResult> Update(int id, UpdateRoomDto dto)
 
     if (!updated)
     {
+        _logger.LogError("[RoomsController] Failed to update room with ID {RoomId}", id);
         return StatusCode(500, "Could not update room.");
     }
 
@@ -139,6 +145,7 @@ public async Task<IActionResult> Delete(int id)
 
     if (!deleted)
     {
+        _logger.LogError("[RoomsController] Failed to delete room with ID {RoomId}", id);
         return StatusCode(500, "Could not delete room.");
     }
 

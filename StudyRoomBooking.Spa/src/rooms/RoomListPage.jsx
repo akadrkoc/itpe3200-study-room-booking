@@ -5,11 +5,13 @@ import { Alert, Button, Card, Col, Form, Row } from 'react-bootstrap'
 import { getRooms } from '../services/roomService.js'
 import { filterRooms, resultText } from '../shared/search.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
+import { useAuth } from '../auth/useAuth.js'
 
 const emptySearch = { text: '', minCapacity: '' }
 
 function RoomListPage() {
   const [search, setSearch] = useState(emptySearch)
+  const { user } = useAuth()
 
   const { data: rooms, isPending, isError } = useQuery({
     queryKey: ['rooms'],
@@ -21,6 +23,14 @@ function RoomListPage() {
   return (
     <>
       <h1>Study Rooms</h1>
+
+      {user && (
+        <div className="mb-3">
+          <Link className="btn btn-primary" to="/rooms/new">
+            Add a new room
+          </Link>
+        </div>
+      )}
 
       {/* Same search fields as Rooms/Index in Subapp 1. The list updates while typing. */}
       <Form className="mb-3" role="search" aria-label="Room search" onSubmit={(e) => e.preventDefault()}>

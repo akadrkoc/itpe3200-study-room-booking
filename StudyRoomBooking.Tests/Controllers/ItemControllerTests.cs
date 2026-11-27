@@ -38,6 +38,67 @@
 
             }    
 
+             [Fact]
+            public async Task JoinBookingAsync_WhenSuccessful_RegistersParticipation()
+            {
+                var booking = new Booking
+                {
+                    Id = 1,
+                    EndTime = DateTime.Now.AddHours(2),
+                    Room = new Room { Capacity = 5}
+                };
+
+                var mockBookingRepository = Substitute.For<IBookingRepository>();
+                var mockParticipationRepository = Substitute.For<IParticipationRepository>();
+
+                mockBookingRepository.GetByIdAsync(1).Returns(booking);
+                mockParticipationRepository.IsParticipatingAsync(1, "user1").Returns(false);
+                mockParticipationRepository.GetByBookingAsync(1).Returns(new List<Participation>());
+                mockParticipationRepository.JoinAsync(Arg.Any<int>(), Arg.Any<string>()).Returns(true);
+
+                var service = new BookingService(mockBookingRepository, mockParticipationRepository);
+
+                // Act
+                var result = await service.JoinBookingAsync(1, "user1");
+
+                // Assert
+                Assert.Equal(JoinResult.Success, result);
+                await mockParticipationRepository.Received(1).JoinAsync(1, "user1");
+
+            }    
+
+             [Fact]
+            public async Task JoinBookingAsync_WhenOthersAlreadyJoined_ReturnsSuccess()
+            {
+                var booking = new Booking
+                {
+                    Id = 1,
+                    EndTime = DateTime.Now.AddHours(2),
+                    Room = new Room { Capacity = 5}
+                };
+
+                var mockBookingRepository = Substitute.For<IBookingRepository>();
+                var mockParticipationRepository = Substitute.For<IParticipationRepository>();
+
+                mockBookingRepository.GetByIdAsync(1).Returns(booking);
+                mockParticipationRepository.IsParticipatingAsync(1, "user1").Returns(false);
+                mockParticipationRepository.GetByBookingAsync(1).Returns(new List<Participation>{
+                    new Participation { BookingId = 1, UserId = "user2" },
+                    new Participation { BookingId = 1, UserId = "user3" },
+                    new Participation { BookingId = 1, UserId = "user4" }
+                });
+                mockParticipationRepository.JoinAsync(Arg.Any<int>(), Arg.Any<string>()).Returns(true);
+
+                var service = new BookingService(mockBookingRepository, mockParticipationRepository);
+
+                // Act
+                var result = await service.JoinBookingAsync(1, "user1");
+
+                // Assert
+                Assert.Equal(JoinResult.Success, result);
+                
+            }    
+
             [Fact]
             public async Task JoinBookingAsync_WhenOneSlotAvailable_ReturnsSuccess()
             {

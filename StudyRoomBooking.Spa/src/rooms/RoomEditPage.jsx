@@ -33,10 +33,13 @@ function RoomEditPage() {
       {isPending && <LoadingMessage text="Loading room…" />}
 
       {isError && (
-        <Alert variant="danger" role="alert">
-          {error.status === 404
-            ? 'Room not found.'
-            : 'The room could not be loaded.'}
+        <Alert
+            variant={error.status === 404 ? 'warning' : 'danger'}
+            role="alert"
+        >
+            {error.status === 404
+            ? 'This room could not be found.'
+            : 'The room could not be loaded. Please try again later.'}
         </Alert>
       )}
 

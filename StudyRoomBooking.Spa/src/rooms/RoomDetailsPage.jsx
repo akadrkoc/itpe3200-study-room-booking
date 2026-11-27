@@ -3,10 +3,12 @@ import { Link, useParams } from 'react-router-dom'
 import { Alert } from 'react-bootstrap'
 import { getRoomById } from '../services/roomService.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
+import { useAuth } from '../auth/useAuth.js'
 
 // Same content as Rooms/Details in Subapp 1
 function RoomDetailsPage() {
   const { id } = useParams()
+  const { user } = useAuth()
 
   const { data: room, isPending, isError, error } = useQuery({
     queryKey: ['rooms', id],
@@ -37,16 +39,30 @@ function RoomDetailsPage() {
           <p className="text-muted mb-1">{room.location}</p>
           <p>Capacity: {room.capacity}</p>
 
-          {/* Logged-out users are sent to the login page first */}
-          <div className="d-flex flex-wrap gap-2">
-            <Link className="btn btn-primary" to={`/bookings/new?roomId=${room.id}`}
-              >Book this room</Link>
+          {user && (
+            <div className="d-flex flex-wrap gap-2">
+              <Link
+                className="btn btn-primary"
+                to={`/bookings/new?roomId=${room.id}`}
+              >
+                Book this room
+              </Link>
 
-            <Link className="btn btn-outline-secondary" to={`/rooms/${room.id}/edit`}
-              >Edit room</Link>
-            <Link className="btn btn-outline-danger" to={`/rooms/${room.id}/delete`}
-              >Delete room</Link>
-          </div>
+              <Link
+                className="btn btn-outline-secondary"
+                to={`/rooms/${room.id}/edit`}
+              >
+                Edit room
+              </Link>
+
+              <Link
+                className="btn btn-outline-danger"
+                to={`/rooms/${room.id}/delete`}
+              >
+                Delete room
+              </Link>
+            </div>
+          )}
         </>
       )}
     </>

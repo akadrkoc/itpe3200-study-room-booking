@@ -68,7 +68,7 @@
             }    
 
              [Fact]
-            public async Task JoinBookingAsync_WhenOthersAlreadyJoined_ReturnSuccess()
+            public async Task JoinBookingAsync_WhenOthersAlreadyJoined_ReturnsSuccess()
             {
                 var booking = new Booking
                 {

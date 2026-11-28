@@ -177,12 +177,13 @@ public class MessagesController : ControllerBase
     private bool IsAuthor(Message message) =>
         string.Equals(message.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
 
-    private static MessageDto ToDto(Message message) => new()
+    // The author's email is only sent to logged-in users.
+    private MessageDto ToDto(Message message) => new()
     {
         Id = message.Id,
         Content = message.Content,
         CreatedAt = message.CreatedAt,
         BookingId = message.BookingId,
-        CreatedBy = message.CreatedBy
+        CreatedBy = User.Identity?.IsAuthenticated == true ? message.CreatedBy : string.Empty
     };
 }

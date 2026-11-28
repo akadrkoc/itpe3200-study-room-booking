@@ -40,9 +40,17 @@ public class BookingFormViewModel : IValidatableObject
     // repopulated by the controller when validation fails.
     public SelectList? AvailableRooms { get; set; }
 
-    // A rule across two fields, so it cannot be an attribute on one of them
+    // Rules across fields or against the current time, so they cannot be
+    // attributes on a single property. Same rules as the API (Subapp 2).
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (StartTime <= DateTime.Now)
+        {
+            yield return new ValidationResult(
+                "Start time must be in the future.",
+                new[] { nameof(StartTime) });
+        }
+
         if (EndTime <= StartTime)
         {
             yield return new ValidationResult(

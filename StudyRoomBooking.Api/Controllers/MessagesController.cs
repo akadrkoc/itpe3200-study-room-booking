@@ -60,7 +60,7 @@ public class MessagesController : ControllerBase
     [HttpPost("api/bookings/{id}/messages")]
     [Authorize]
     public async Task<IActionResult> Create(int id, CreateMessageDto dto)
-    {   
+    {
         var booking = await _bookingRepository.GetByIdAsync(id);
 
         if (booking == null)

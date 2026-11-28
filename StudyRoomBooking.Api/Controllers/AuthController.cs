@@ -16,7 +16,7 @@ namespace StudyRoomBooking.Api.Controllers
         private readonly IConfiguration _configuration;
         private readonly ILogger<AuthController> _logger;
 
-        public AuthController(UserManager<IdentityUser> userManager,  IConfiguration configuration, ILogger<AuthController> logger)
+        public AuthController(UserManager<IdentityUser> userManager, IConfiguration configuration, ILogger<AuthController> logger)
         {
             _userManager = userManager;
             _configuration = configuration;
@@ -31,7 +31,7 @@ namespace StudyRoomBooking.Api.Controllers
 
             if (!result.Succeeded)
             {
-            _logger.LogWarning("[AuthController] Failed to register for {Email}: {Errors}", dto.Email, result.Errors);
+                _logger.LogWarning("[AuthController] Failed to register for {Email}: {Errors}", dto.Email, result.Errors);
                 return BadRequest(result.Errors);
             }
 
@@ -54,7 +54,7 @@ namespace StudyRoomBooking.Api.Controllers
             return Ok(new { Token = token });
         }
 
-        
+
 
         private string GenerateJwtToken(IdentityUser user)
         {
@@ -63,7 +63,7 @@ namespace StudyRoomBooking.Api.Controllers
             new Claim(ClaimTypes.NameIdentifier, user.Id),
             new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
             new Claim(ClaimTypes.Email, user.Email ?? string.Empty)
-        };  
+        };
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is not configured.")));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

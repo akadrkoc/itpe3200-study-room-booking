@@ -348,12 +348,12 @@ public class BookingsController : ControllerBase
 
         return result switch
         {
-        JoinResult.Success => NoContent(),
-        JoinResult.BookingNotFound => NotFound("Booking not found."),
-        JoinResult.BookingEnded => BadRequest("This booking has already ended."),
-        JoinResult.AlreadyJoined => Conflict("You have already joined this booking."),
-        JoinResult.BookingFull => Conflict("This booking is full."),
-        _ => JoinFailed(id)
+            JoinResult.Success => NoContent(),
+            JoinResult.BookingNotFound => NotFound("Booking not found."),
+            JoinResult.BookingEnded => BadRequest("This booking has already ended."),
+            JoinResult.AlreadyJoined => Conflict("You have already joined this booking."),
+            JoinResult.BookingFull => Conflict("This booking is full."),
+            _ => JoinFailed(id)
         };
     }
 

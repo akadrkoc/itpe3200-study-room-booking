@@ -66,89 +66,89 @@ public class RoomsController : ControllerBase
     }
 
     // POST: /api/rooms
-[HttpPost]
-[Authorize]
-public async Task<IActionResult> Create(CreateRoomDto dto)
-{
-    var room = new Room
+    [HttpPost]
+    [Authorize]
+    public async Task<IActionResult> Create(CreateRoomDto dto)
     {
-        Name = dto.Name,
-        Location = dto.Location,
-        Capacity = dto.Capacity!.Value
-    };
-
-    var created = await _roomRepository.AddAsync(room);
-
-    if (!created)
-    {
-        _logger.LogError("[RoomsController] Failed to create room: {RoomName}", room.Name);
-        return StatusCode(500, "Could not create room.");
-    }
-
-    return CreatedAtAction(
-        nameof(GetById),
-        new { id = room.Id },
-        new RoomDto
+        var room = new Room
         {
-            Id = room.Id,
-            Name = room.Name,
-            Location = room.Location,
-            Capacity = room.Capacity
-        });
-}
-// PUT: /api/rooms/{id}
-[HttpPut("{id}")]
-[Authorize]
-public async Task<IActionResult> Update(int id, UpdateRoomDto dto)
-{
-    var room = await _roomRepository.GetByIdAsync(id);
+            Name = dto.Name,
+            Location = dto.Location,
+            Capacity = dto.Capacity!.Value
+        };
 
-    if (room == null)
+        var created = await _roomRepository.AddAsync(room);
+
+        if (!created)
+        {
+            _logger.LogError("[RoomsController] Failed to create room: {RoomName}", room.Name);
+            return StatusCode(500, "Could not create room.");
+        }
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = room.Id },
+            new RoomDto
+            {
+                Id = room.Id,
+                Name = room.Name,
+                Location = room.Location,
+                Capacity = room.Capacity
+            });
+    }
+    // PUT: /api/rooms/{id}
+    [HttpPut("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Update(int id, UpdateRoomDto dto)
     {
-        return NotFound("Room not found.");
+        var room = await _roomRepository.GetByIdAsync(id);
+
+        if (room == null)
+        {
+            return NotFound("Room not found.");
+        }
+
+        room.Name = dto.Name;
+        room.Location = dto.Location;
+        room.Capacity = dto.Capacity!.Value;
+
+        var updated = await _roomRepository.UpdateAsync(room);
+
+        if (!updated)
+        {
+            _logger.LogError("[RoomsController] Failed to update room with ID {RoomId}", id);
+            return StatusCode(500, "Could not update room.");
+        }
+
+        return NoContent();
     }
 
-    room.Name = dto.Name;
-    room.Location = dto.Location;
-    room.Capacity = dto.Capacity!.Value;
-
-    var updated = await _roomRepository.UpdateAsync(room);
-
-    if (!updated)
+    // DELETE: /api/rooms/{id}
+    [HttpDelete("{id}")]
+    [Authorize]
+    public async Task<IActionResult> Delete(int id)
     {
-        _logger.LogError("[RoomsController] Failed to update room with ID {RoomId}", id);
-        return StatusCode(500, "Could not update room.");
+        var room = await _roomRepository.GetByIdAsync(id);
+
+        if (room == null)
+        {
+            return NotFound("Room not found.");
+        }
+
+        // Protect rooms with ongoing or future bookings.
+        if (room.Bookings.Any(b => b.EndTime > DateTime.Now))
+        {
+            return Conflict("Cannot delete a room with active or future bookings.");
+        }
+
+        var deleted = await _roomRepository.DeleteAsync(id);
+
+        if (!deleted)
+        {
+            _logger.LogError("[RoomsController] Failed to delete room with ID {RoomId}", id);
+            return StatusCode(500, "Could not delete room.");
+        }
+
+        return NoContent();
     }
-
-    return NoContent();
-    }
-
-// DELETE: /api/rooms/{id}
-[HttpDelete("{id}")]
-[Authorize]
-public async Task<IActionResult> Delete(int id)
-{
-    var room = await _roomRepository.GetByIdAsync(id);
-
-    if (room == null)
-    {
-        return NotFound("Room not found.");
-    }
-
-    // Protect rooms with ongoing or future bookings.
-    if (room.Bookings.Any(b => b.EndTime > DateTime.Now))
-    {
-        return Conflict("Cannot delete a room with active or future bookings.");
-    }
-
-    var deleted = await _roomRepository.DeleteAsync(id);
-
-    if (!deleted)
-    {
-        _logger.LogError("[RoomsController] Failed to delete room with ID {RoomId}", id);
-        return StatusCode(500, "Could not delete room.");
-    }
-
-    return NoContent();
-}
 }

@@ -96,6 +96,7 @@ public class BookingsController : Controller
 
         if (string.IsNullOrWhiteSpace(currentUser))
         {
+            _logger.LogWarning("[BookingsController] user id missing in MyBookings()");
             return Challenge();
         }
 
@@ -191,6 +192,7 @@ public class BookingsController : Controller
         var userId = CurrentUserId();
         if (userId == null)
         {
+            _logger.LogWarning("[BookingsController] user id missing in Join() for BookingId {BookingId}", id);
             return Challenge();
         }
 
@@ -229,6 +231,7 @@ public class BookingsController : Controller
         var userId = CurrentUserId();
         if (userId == null)
         {
+            _logger.LogWarning("[BookingsController] user id missing in Leave() for BookingId {BookingId}", id);
             return Challenge();
         }
 

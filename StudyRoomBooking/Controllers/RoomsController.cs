@@ -73,6 +73,7 @@ public class RoomsController : Controller
 
         if (room is null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in Details()", id);
             return NotFound();
         }
 
@@ -147,6 +148,7 @@ public class RoomsController : Controller
         var room = await _roomRepository.GetByIdAsync(id);
         if (room is null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in Edit()", id);
             return NotFound();
         }
 
@@ -198,6 +200,7 @@ public class RoomsController : Controller
         var room = await _roomRepository.GetByIdAsync(id);
         if (room is null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in Delete()", id);
             return NotFound();
         }
 
@@ -213,6 +216,7 @@ public class RoomsController : Controller
         var room = await _roomRepository.GetByIdAsync(id);
         if (room is null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in DeleteConfirmed()", id);
             return NotFound();
         }
 
@@ -221,6 +225,7 @@ public class RoomsController : Controller
         var viewModel = ToDeleteViewModel(room);
         if (!viewModel.CanDelete)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} has active bookings and cannot be deleted", id);
             return View("Delete", viewModel);
         }
 

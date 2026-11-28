@@ -70,6 +70,7 @@ public class BookingsController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in GetById()", id);
             return NotFound("Booking not found.");
         }
 
@@ -113,12 +114,14 @@ public class BookingsController : ControllerBase
         if (string.IsNullOrWhiteSpace(userId) ||
             string.IsNullOrWhiteSpace(userName))
         {
+            _logger.LogWarning("[BookingsController] user missing in Create()");
             return Unauthorized();
         }
 
         if (dto.StartTime <= DateTime.Now ||
             dto.EndTime <= dto.StartTime)
         {
+            _logger.LogWarning("[BookingsController] invalid time range in Create() for user {UserName}", dto.RoomId);
             return BadRequest("Please select a valid future time range.");
         }
 
@@ -126,6 +129,7 @@ public class BookingsController : ControllerBase
 
         if (room == null)
         {
+            _logger.LogWarning("[BookingsController] room {RoomId} not found in Create()", dto.RoomId);
             return NotFound("Room not found.");
         }
 
@@ -143,6 +147,7 @@ public class BookingsController : ControllerBase
 
         if (overlap == true)
         {
+            _logger.LogWarning("[BookingsController] overlap for RoomId {RoomId} in Create()", dto.RoomId);
             return Conflict("The room is already booked at this time.");
         }
 
@@ -214,6 +219,7 @@ public class BookingsController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(currentUser))
         {
+            _logger.LogWarning("[BookingsController] user missing in Update()");
             return Unauthorized();
         }
 
@@ -221,18 +227,21 @@ public class BookingsController : ControllerBase
 
         if (existingBooking == null)
         {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Update()", id);
             return NotFound("Booking not found.");
         }
 
         // Only the creator of the booking can update it.
         if (!string.Equals(existingBooking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
         {
+            _logger.LogWarning("[BookingsController] user {User} tried to update booking {BookingId} without permission", currentUser, id);
             return Forbid();
         }
 
         if (dto.StartTime <= DateTime.Now ||
             dto.EndTime <= dto.StartTime)
         {
+            _logger.LogWarning("[BookingsController] invalid time range in Update() for BookingId {BookingId}", id);
             return BadRequest("Please select a valid future time range.");
         }
 
@@ -250,6 +259,7 @@ public class BookingsController : ControllerBase
 
         if (roomExists == false)
         {
+            _logger.LogWarning("[BookingsController] room {RoomId} not found in Update()", dto.RoomId);
             return NotFound("Room not found.");
         }
 
@@ -267,6 +277,7 @@ public class BookingsController : ControllerBase
 
         if (overlap == true)
         {
+            _logger.LogWarning("[BookingsController] overlap for BookingId {BookingId} in Update()", id);
             return Conflict("The room is already booked at this time.");
         }
 
@@ -302,6 +313,7 @@ public class BookingsController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(currentUser))
         {
+            _logger.LogWarning("[BookingsController] user missing in Delete()");
             return Unauthorized();
         }
 
@@ -309,12 +321,14 @@ public class BookingsController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Delete()", id);
             return NotFound("Booking not found.");
         }
 
         // Only the creator of the booking can delete it.
         if (!string.Equals(booking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
         {
+            _logger.LogWarning("[BookingsController] user {User} tried to delete booking {BookingId} without permission", currentUser, id);
             return Forbid();
         }
 
@@ -341,6 +355,7 @@ public class BookingsController : ControllerBase
 
         if (string.IsNullOrWhiteSpace(userId))
         {
+            _logger.LogWarning("[BookingsController] user missing in Join()");
             return Unauthorized();
         }
 
@@ -377,6 +392,7 @@ public class BookingsController : ControllerBase
         if (string.IsNullOrWhiteSpace(userId) ||
             string.IsNullOrWhiteSpace(currentUser))
         {
+            _logger.LogWarning("[BookingsController] user missing in Leave()");
             return Unauthorized();
         }
 
@@ -384,12 +400,14 @@ public class BookingsController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in Leave()", id);
             return NotFound("Booking not found.");
         }
 
         // The booking creator counts as a participant and cannot leave.
         if (string.Equals(booking.CreatedBy, currentUser, StringComparison.OrdinalIgnoreCase))
         {
+            _logger.LogWarning("[BookingsController] owner tried to leave own booking {BookingId}", id);
             return Conflict("You cannot leave your own booking.");
         }
 
@@ -417,6 +435,7 @@ public class BookingsController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[BookingsController] booking {BookingId} not found in GetParticipants()", id);
             return NotFound("Booking not found.");
         }
 

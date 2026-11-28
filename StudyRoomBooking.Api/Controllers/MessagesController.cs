@@ -31,6 +31,7 @@ public class MessagesController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[MessagesController] booking {BookingId} not found in GetByBooking()", id);
             return NotFound("Booking not found.");
         }
 
@@ -65,6 +66,7 @@ public class MessagesController : ControllerBase
 
         if (booking == null)
         {
+            _logger.LogWarning("[MessagesController] booking {BookingId} not found in Create()", id);
             return NotFound("Booking not found.");
         }
 
@@ -106,6 +108,7 @@ public class MessagesController : ControllerBase
 
         if (message == null)
         {
+            _logger.LogWarning("[MessagesController] message {MessageId} not found in GetById()", id);
             return NotFound("Message not found.");
         }
 
@@ -127,6 +130,7 @@ public class MessagesController : ControllerBase
 
         if (message == null)
         {
+            _logger.LogWarning("[MessagesController] message {MessageId} not found in Update()", id);
             return NotFound("Message not found.");
         }
 
@@ -156,6 +160,7 @@ public class MessagesController : ControllerBase
 
         if (message == null)
         {
+            _logger.LogWarning("[MessagesController] message {MessageId} not found in Delete()", id);
             return NotFound("Message not found.");
         }
 

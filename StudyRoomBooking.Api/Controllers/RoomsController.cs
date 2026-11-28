@@ -29,6 +29,7 @@ public class RoomsController : ControllerBase
 
         if (rooms == null)
         {
+            _logger.LogError("[RoomsController] room list could not be loaded in GetAll()");
             return StatusCode(500, "Could not load rooms.");
         }
 
@@ -51,6 +52,7 @@ public class RoomsController : ControllerBase
 
         if (room == null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in GetById()", id);
             return NotFound("Room not found.");
         }
 
@@ -105,6 +107,7 @@ public class RoomsController : ControllerBase
 
         if (room == null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in Update()", id);
             return NotFound("Room not found.");
         }
 
@@ -132,12 +135,14 @@ public class RoomsController : ControllerBase
 
         if (room == null)
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} not found in Delete()", id);
             return NotFound("Room not found.");
         }
 
         // Protect rooms with ongoing or future bookings.
         if (room.Bookings.Any(b => b.EndTime > DateTime.Now))
         {
+            _logger.LogWarning("[RoomsController] room {RoomId} has active bookings and cannot be deleted", id);
             return Conflict("Cannot delete a room with active or future bookings.");
         }
 

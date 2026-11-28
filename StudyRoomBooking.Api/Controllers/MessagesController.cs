@@ -46,15 +46,7 @@ public class MessagesController : ControllerBase
             return StatusCode(500, "Could not load messages.");
         }
 
-        var result = messages.Select(message => new MessageDto
-        {
-            Id = message.Id,
-            Content = message.Content,
-            CreatedAt = message.CreatedAt,
-            BookingId = message.BookingId
-        });
-
-        return Ok(result);
+        return Ok(messages.Select(ToDto));
     }
 
     // POST: /api/bookings/{id}/messages
@@ -74,7 +66,8 @@ public class MessagesController : ControllerBase
         {
             Content = dto.Content,
             BookingId = id,
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.Now,
+            CreatedBy = User.Identity?.Name ?? string.Empty
         };
 
         var created = await _messageRepository.AddAsync(message);
@@ -88,16 +81,7 @@ public class MessagesController : ControllerBase
             return StatusCode(500, "Could not create message.");
         }
 
-        return CreatedAtAction(
-            nameof(GetById),
-            new { id = message.Id },
-            new MessageDto
-            {
-                Id = message.Id,
-                Content = message.Content,
-                CreatedAt = message.CreatedAt,
-                BookingId = message.BookingId
-            });
+        return CreatedAtAction(nameof(GetById), new { id = message.Id }, ToDto(message));
     }
 
     // GET: /api/messages/{id}
@@ -112,13 +96,7 @@ public class MessagesController : ControllerBase
             return NotFound("Message not found.");
         }
 
-        return Ok(new MessageDto
-        {
-            Id = message.Id,
-            Content = message.Content,
-            CreatedAt = message.CreatedAt,
-            BookingId = message.BookingId
-        });
+        return Ok(ToDto(message));
     }
 
     // PUT: /api/messages/{id}
@@ -132,6 +110,15 @@ public class MessagesController : ControllerBase
         {
             _logger.LogWarning("[MessagesController] message {MessageId} not found in Update()", id);
             return NotFound("Message not found.");
+        }
+
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning(
+                "[MessagesController] user {User} tried to update message {MessageId} without permission",
+                User.Identity?.Name, id);
+
+            return Forbid();
         }
 
         // Only the content can change.
@@ -164,6 +151,15 @@ public class MessagesController : ControllerBase
             return NotFound("Message not found.");
         }
 
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning(
+                "[MessagesController] user {User} tried to delete message {MessageId} without permission",
+                User.Identity?.Name, id);
+
+            return Forbid();
+        }
+
         var deleted = await _messageRepository.DeleteAsync(id);
 
         if (!deleted)
@@ -177,4 +173,16 @@ public class MessagesController : ControllerBase
 
         return NoContent();
     }
+    // Only the author may edit or delete a message. Same rule as in Subapp 1.
+    private bool IsAuthor(Message message) =>
+        string.Equals(message.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
+
+    private static MessageDto ToDto(Message message) => new()
+    {
+        Id = message.Id,
+        Content = message.Content,
+        CreatedAt = message.CreatedAt,
+        BookingId = message.BookingId,
+        CreatedBy = message.CreatedBy
+    };
 }

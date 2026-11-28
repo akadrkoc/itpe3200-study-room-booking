@@ -8,7 +8,6 @@ namespace StudyRoomBooking.Controllers;
 
 // Messages are written on the booking page, so every action
 // sends the user back there when it is done.
-// Only logged-in users can write, edit or delete messages.
 [Authorize]
 public class MessagesController : Controller
 {
@@ -47,7 +46,8 @@ public class MessagesController : Controller
         {
             Content = viewModel.Content,
             BookingId = viewModel.BookingId,
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.Now,
+            CreatedBy = User.Identity?.Name ?? string.Empty
         };
 
         var created = await _messageRepository.AddAsync(message);
@@ -61,7 +61,7 @@ public class MessagesController : Controller
         return BackToBooking(viewModel.BookingId);
     }
 
-    // GET: /Messages/Edit/5
+    // GET:
     public async Task<IActionResult> Edit(int id)
     {
         var message = await _messageRepository.GetByIdAsync(id);
@@ -69,6 +69,12 @@ public class MessagesController : Controller
         {
             _logger.LogWarning("[MessagesController] message {MessageId} not found in Edit()", id);
             return NotFound("Message not found");
+        }
+
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning("[MessagesController] user {User} tried to edit message {MessageId} without permission", User.Identity?.Name, id);
+            return Forbid();
         }
 
         var viewModel = new MessageFormViewModel
@@ -81,7 +87,7 @@ public class MessagesController : Controller
         return View(viewModel);
     }
 
-    // POST: /Messages/Edit/5
+    // POST:
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(MessageFormViewModel viewModel)
@@ -98,6 +104,13 @@ public class MessagesController : Controller
             return NotFound("Message not found");
         }
 
+        // Checked again on POST, the form could be sent without opening the page
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning("[MessagesController] user {User} tried to edit message {MessageId} without permission", User.Identity?.Name, viewModel.Id);
+            return Forbid();
+        }
+
         // Only the text can change. The booking and time stay as they were.
         message.Content = viewModel.Content;
 
@@ -112,7 +125,7 @@ public class MessagesController : Controller
         return BackToBooking(message.BookingId);
     }
 
-    // GET: /Messages/Delete/5
+    // GET:
     public async Task<IActionResult> Delete(int id)
     {
         var message = await _messageRepository.GetByIdAsync(id);
@@ -122,12 +135,19 @@ public class MessagesController : Controller
             return NotFound("Message not found");
         }
 
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning("[MessagesController] user {User} tried to delete message {MessageId} without permission", User.Identity?.Name, id);
+            return Forbid();
+        }
+
         var viewModel = new MessageListItemViewModel
         {
             Id = message.Id,
             Content = message.Content,
             CreatedAt = message.CreatedAt,
-            BookingId = message.BookingId
+            BookingId = message.BookingId,
+            CreatedBy = message.CreatedBy
         };
 
         return View(viewModel);
@@ -146,6 +166,12 @@ public class MessagesController : Controller
             return NotFound("Message not found");
         }
 
+        if (!IsAuthor(message))
+        {
+            _logger.LogWarning("[MessagesController] user {User} tried to delete message {MessageId} without permission", User.Identity?.Name, id);
+            return Forbid();
+        }
+
         var deleted = await _messageRepository.DeleteAsync(id);
         if (!deleted)
         {
@@ -155,6 +181,10 @@ public class MessagesController : Controller
 
         return BackToBooking(message.BookingId);
     }
+
+    // Only the author may edit or delete a message.
+    private bool IsAuthor(Message message) =>
+        string.Equals(message.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);
 
     // Goes back to the booking page, scrolled down to the messages
     private IActionResult BackToBooking(int bookingId)

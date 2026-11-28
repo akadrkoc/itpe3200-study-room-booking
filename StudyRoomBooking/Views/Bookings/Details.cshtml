@@ -126,11 +126,18 @@
                     <p class="mb-1" style="white-space: pre-line;">@message.Content</p>
 
                     <div class="d-flex flex-wrap align-items-center gap-3 small">
+                        @* Names are email addresses, so only logged-in users see them *@
+                        @if (User.Identity?.IsAuthenticated == true && !string.IsNullOrEmpty(message.CreatedBy))
+                        {
+                            <span class="fw-semibold">@message.CreatedBy</span>
+                        }
+
                         <time class="text-muted" datetime="@message.CreatedAt.ToString("s")">
                             @message.CreatedAt.ToString("d MMM, HH:mm")
                         </time>
 
-                        @if (User.Identity?.IsAuthenticated == true)
+                        @* Only the author can edit or delete their message *@
+                        @if (message.IsAuthor)
                         {
                             <a asp-controller="Messages" asp-action="Edit" asp-route-id="@message.Id">
                                 Edit<span class="visually-hidden"> message from @message.CreatedAt.ToString("HH:mm")</span>

@@ -8,6 +8,7 @@ import { createMessage, getMessages } from '../services/messageService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
 import { getErrorMessages } from '../shared/errorMessages.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
+import { isMessageAuthor } from '../bookings/ownership.js' 
 
 // Messages on the booking page, same as the messages section in Subapp 1.
 // Everyone can read them, only logged-in users can write, edit and delete.
@@ -59,11 +60,17 @@ function MessagesSection({ bookingId }) {
               <p className="mb-1" style={{ whiteSpace: 'pre-line' }}>{message.content}</p>
 
               <div className="d-flex flex-wrap align-items-center gap-3 small">
+                {/* Author name. Names are email addresses, so only logged-in users see them, like in Subapp 1 */}
+                {user && message.createdBy && (
+                  <span className="fw-semibold">{message.createdBy}</span>
+                )}
+
                 <time className="text-muted" dateTime={message.createdAt}>
                   {formatDateTime(message.createdAt)}
                 </time>
 
-                {user && (
+                {/* Only the author sees Edit and Delete */}
+                {isMessageAuthor(message, user) && (
                   <>
                     <Link to={`/messages/${message.id}/edit`}>
                       Edit<span className="visually-hidden"> message from {formatTime(message.createdAt)}</span>

@@ -9,3 +9,8 @@ export function sameUser(a, b) {
 export function isOwner(booking, user) {
   return sameUser(booking?.createdBy, user?.name)
 }
+
+// Same rule for messages: only the author sees Edit and Delete.
+export function isMessageAuthor(message, user) {
+  return sameUser(message?.createdBy, user?.name)
+}

@@ -29,7 +29,7 @@ public class BookingService
         {
             return JoinResult.BookingNotFound;
         }
-        if(booking.EndTime <= DateTime.Now)
+        if (booking.EndTime <= DateTime.Now)
         {
             return JoinResult.BookingEnded;
         }

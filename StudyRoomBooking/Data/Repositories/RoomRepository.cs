@@ -47,7 +47,7 @@ public class RoomRepository : IRoomRepository
             return null;
         }
     }
-        public async Task<bool?> ExistsAsync(int id)
+    public async Task<bool?> ExistsAsync(int id)
     {
         try
         {

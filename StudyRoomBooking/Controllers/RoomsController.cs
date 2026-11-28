@@ -62,7 +62,7 @@ public class RoomsController : Controller
         // Keep the search text after submitting the form
         ViewData["Search"] = search;
         ViewData["MinCapacity"] = minCapacity;
-        
+
         return View(viewModels);
     }
 
@@ -104,7 +104,7 @@ public class RoomsController : Controller
 
         return View(viewModel);
     }
-        // GET: /Rooms/Create
+    // GET: /Rooms/Create
     [Authorize]
     public IActionResult Create()
     {

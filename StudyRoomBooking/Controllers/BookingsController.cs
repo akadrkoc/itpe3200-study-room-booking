@@ -122,7 +122,7 @@ public class BookingsController : Controller
         return View(viewModels);
     }
 
-        public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details(int id)
     {
         var booking = await _bookingRepository.GetByIdAsync(id);
 
@@ -287,7 +287,7 @@ public class BookingsController : Controller
     }
 
     // POST: receives the filled-in form
-        [HttpPost]
+    [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize]
     public async Task<IActionResult> Create(BookingFormViewModel viewModel)
@@ -393,7 +393,7 @@ public class BookingsController : Controller
         return View(viewModel);
     }
 
-        [HttpPost]
+    [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize]
     public async Task<IActionResult> Edit(BookingFormViewModel viewModel)
@@ -478,7 +478,7 @@ public class BookingsController : Controller
             return NotFound("Booking not found");
         }
 
-        
+
         if (!IsOwner(booking))
         {
             _logger.LogWarning("[BookingsController] user {User} attempted to delete booking {BookingId} without permission", User.Identity?.Name, id);
@@ -506,7 +506,7 @@ public class BookingsController : Controller
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
 
- var booking = await _bookingRepository.GetByIdAsync(id);
+        var booking = await _bookingRepository.GetByIdAsync(id);
         if (booking == null)
         {
             _logger.LogWarning("[BookingsController] booking {BookingId} not found in DeleteConfirmed()", id);
@@ -529,7 +529,7 @@ public class BookingsController : Controller
 
         return RedirectToAction(nameof(Index));
     }
-    
+
     // Fills the room dropdown. Must run every time the form is shown,
     // because the list is not posted back with the form.
     private async Task<bool> PopulateRoomsAsync(BookingFormViewModel viewModel)
@@ -547,7 +547,7 @@ public class BookingsController : Controller
         return true;
     }
 
-        private static BookingDetailsViewModel ToDetailsViewModel(Booking booking)
+    private static BookingDetailsViewModel ToDetailsViewModel(Booking booking)
     {
         return new BookingDetailsViewModel
         {

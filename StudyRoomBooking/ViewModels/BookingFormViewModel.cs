@@ -40,7 +40,7 @@ public class BookingFormViewModel : IValidatableObject
     // repopulated by the controller when validation fails.
     public SelectList? AvailableRooms { get; set; }
 
-     // A rule across two fields, so it cannot be an attribute on one of them
+    // A rule across two fields, so it cannot be an attribute on one of them
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EndTime <= StartTime)

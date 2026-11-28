@@ -60,7 +60,13 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-
+// Apply database migrations when the API starts independently.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+    await DbSeeder.SeedAsync(db);
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

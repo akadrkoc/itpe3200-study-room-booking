@@ -49,7 +49,7 @@ function RoomDetailsPage() {
               Book this room
             </Link>
 
-            {user && (
+            {user?.isAdmin && (
               <>
                 <Link
                   className="btn btn-outline-secondary"

@@ -69,7 +69,7 @@ public class RoomsController : ControllerBase
 
     // POST: /api/rooms
     [HttpPost]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create(CreateRoomDto dto)
     {
         var room = new Room
@@ -100,7 +100,7 @@ public class RoomsController : ControllerBase
     }
     // PUT: /api/rooms/{id}
     [HttpPut("{id}")]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(int id, UpdateRoomDto dto)
     {
         var room = await _roomRepository.GetByIdAsync(id);
@@ -128,7 +128,7 @@ public class RoomsController : ControllerBase
 
     // DELETE: /api/rooms/{id}
     [HttpDelete("{id}")]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var room = await _roomRepository.GetByIdAsync(id);

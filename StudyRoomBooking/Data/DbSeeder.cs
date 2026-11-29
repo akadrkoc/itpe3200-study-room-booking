@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using StudyRoomBooking.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace StudyRoomBooking.Data;
 
@@ -63,5 +64,33 @@ public static class DbSeeder
 
         db.Bookings.AddRange(bookings);
         await db.SaveChangesAsync();
+    }
+
+    // The admin login is written in the README and the documentation,
+    public const string AdminEmail = "admin@studyroom.no";
+    public const string AdminPassword = "Admin123!";
+
+    // Creates the Admin role and one admin user, if they do not exist yet.
+    public static async Task SeedAdminAsync(IServiceProvider services)
+    {
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+
+        if (!await roleManager.RoleExistsAsync(Roles.Admin))
+        {
+            await roleManager.CreateAsync(new IdentityRole(Roles.Admin));
+        }
+
+        var admin = await userManager.FindByEmailAsync(AdminEmail);
+        if (admin == null)
+        {
+            admin = new IdentityUser { UserName = AdminEmail, Email = AdminEmail, EmailConfirmed = true };
+            await userManager.CreateAsync(admin, AdminPassword);
+        }
+
+        if (!await userManager.IsInRoleAsync(admin, Roles.Admin))
+        {
+            await userManager.AddToRoleAsync(admin, Roles.Admin);
+        }
     }
 }

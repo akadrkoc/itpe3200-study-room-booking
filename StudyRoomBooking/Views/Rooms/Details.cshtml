@@ -49,6 +49,11 @@ else
        asp-controller="Bookings" asp-action="Create" asp-route-roomId="@Model.Id">
         Book this room
     </a>
-    <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit room</a>
-    <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete room</a>
+
+    @* Only admins manage rooms *@
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">Edit room</a>
+        <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Delete room</a>
+    }
 </div>

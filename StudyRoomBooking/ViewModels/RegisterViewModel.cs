@@ -15,8 +15,6 @@ public class RegisterViewModel
     [Required(ErrorMessage = "Confirm password is required")]
     [DataType(DataType.Password)]
     [Compare("Password", ErrorMessage = "Passwords do not match")]
+    [Display(Name = "Confirm password")]
     public string ConfirmPassword { get; set; } = string.Empty;
 }
-
-
-

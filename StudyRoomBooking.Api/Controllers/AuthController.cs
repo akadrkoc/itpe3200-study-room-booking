@@ -49,21 +49,23 @@ namespace StudyRoomBooking.Api.Controllers
                 return Unauthorized(new { Message = "Invalid email or password" });
             }
 
-            var token = GenerateJwtToken(user);
+            var token = await GenerateJwtTokenAsync(user);
             _logger.LogInformation("[AuthController] User logged in successfully: {Email}", dto.Email);
             return Ok(new { Token = token });
         }
 
-
-
-        private string GenerateJwtToken(IdentityUser user)
+        // Creates the login token with user roles for admin access.
+        private async Task<string> GenerateJwtTokenAsync(IdentityUser user)
         {
-            var claims = new[]
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id),
-            new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
-            new Claim(ClaimTypes.Email, user.Email ?? string.Empty)
-        };
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id),
+                new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
+                new Claim(ClaimTypes.Email, user.Email ?? string.Empty)
+            };
+
+            var roles = await _userManager.GetRolesAsync(user);
+            claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is not configured.")));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 

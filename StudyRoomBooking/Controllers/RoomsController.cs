@@ -106,7 +106,7 @@ public class RoomsController : Controller
         return View(viewModel);
     }
     // GET: /Rooms/Create
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public IActionResult Create()
     {
         return View(new RoomFormViewModel());
@@ -115,7 +115,7 @@ public class RoomsController : Controller
     // POST: /Rooms/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create(RoomFormViewModel viewModel)
     {
         if (!ModelState.IsValid)
@@ -142,7 +142,7 @@ public class RoomsController : Controller
     }
 
     // GET: /Rooms/Edit/5
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Edit(int id)
     {
         var room = await _roomRepository.GetByIdAsync(id);
@@ -166,7 +166,7 @@ public class RoomsController : Controller
     // POST: /Rooms/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Edit(RoomFormViewModel viewModel)
     {
         if (!ModelState.IsValid)
@@ -194,7 +194,7 @@ public class RoomsController : Controller
     }
 
     // GET: /Rooms/Delete/5
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var room = await _roomRepository.GetByIdAsync(id);
@@ -210,7 +210,7 @@ public class RoomsController : Controller
     // POST: /Rooms/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    [Authorize]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var room = await _roomRepository.GetByIdAsync(id);

@@ -24,7 +24,7 @@ function RoomListPage() {
     <>
       <h1>Study Rooms</h1>
 
-      {user && (
+      {user?.isAdmin && (
         <div className="mb-3">
           <Link className="btn btn-primary" to="/rooms/new">
             Add a new room

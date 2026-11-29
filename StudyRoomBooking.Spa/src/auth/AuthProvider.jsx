@@ -15,6 +15,15 @@ const NAME_CLAIMS = [
   'email',
 ]
 
+// Where .NET puts the roles. One role is a string, several roles are an array.
+const ROLE_CLAIMS = ['http://schemas.microsoft.com/ws/2008/06/identity/claims/role', 'role']
+
+function rolesFrom(decoded) {
+  const value = ROLE_CLAIMS.map((name) => decoded[name]).find((v) => v !== undefined)
+  if (Array.isArray(value)) return value
+  return typeof value === 'string' ? [value] : []
+}
+
 function firstClaim(decoded, names) {
   return names.map((name) => decoded[name]).find((value) => typeof value === 'string' && value !== '')
 }
@@ -31,7 +40,8 @@ function userFromToken(token) {
     }
     const id = firstClaim(decoded, ID_CLAIMS)
     const name = firstClaim(decoded, NAME_CLAIMS)
-    return id && name ? { id, name } : null
+    // isAdmin only decides what is shown. The API checks the role again.
+    return id && name ? { id, name, isAdmin: rolesFrom(decoded).includes('Admin') } : null
   } catch {
     return null
   }

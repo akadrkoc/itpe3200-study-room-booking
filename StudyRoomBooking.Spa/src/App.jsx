@@ -38,6 +38,10 @@ function App() {
           <Route path="bookings/:id/delete" element={<BookingDeletePage />} />
           <Route path="messages/:id/edit" element={<MessageEditPage />} />
           <Route path="messages/:id/delete" element={<MessageDeletePage />} />
+        </Route>
+
+        {/* Pages that need the Admin role */}
+        <Route element={<ProtectedRoute requireAdmin />}>
           <Route path="rooms/new" element={<RoomCreatePage />} />
           <Route path="rooms/:id/edit" element={<RoomEditPage />} />
           <Route path="rooms/:id/delete" element={<RoomDeletePage />} />

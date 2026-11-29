@@ -457,6 +457,7 @@ public class BookingsController : ControllerBase
 
         return Ok(result);
     }
+    
     // The creator's email is only sent to logged-in users.
     private string AuthorFor(Booking booking) =>
         User.Identity?.IsAuthenticated == true ? booking.CreatedBy : string.Empty;

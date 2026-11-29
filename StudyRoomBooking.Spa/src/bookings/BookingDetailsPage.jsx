@@ -54,7 +54,7 @@ function BookingDetailsPage() {
               <Link to={`/rooms/${booking.roomId}`}>{booking.roomName}</Link>
             </dd>
 
-            {/*The API only sends the name to logged-in users */}
+            {/* The API only sends the name to logged-in users */}
             {booking.createdBy && (
               <>
                 <dt className="col-sm-3">Booked by</dt>

@@ -29,8 +29,12 @@
         <span class="text-muted">, @Model.RoomLocation, capacity @Model.RoomCapacity</span>
     </dd>
 
-    <dt class="col-sm-3">Booked by</dt>
-    <dd class="col-sm-9">@Model.CreatedBy</dd>
+    @* Names are email addresses, so only logged-in users see them *@
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <dt class="col-sm-3">Booked by</dt>
+        <dd class="col-sm-9">@Model.CreatedBy</dd>
+} 
 </dl>
 
 @* Only the person who booked can edit or cancel *@

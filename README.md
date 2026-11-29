@@ -85,13 +85,13 @@ No extra configuration is needed. The JWT signing key is included in `StudyRoomB
 
 You can register a new account on the **Register** page in either app.
 
-<!--
+
 A pre-made admin account is created on startup. Only admins can create, edit and delete rooms.
 
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@studyroom.no | Admin123! |
--->
+
 
 Both apps use the same database, so an account made in one app also works in the other.
 

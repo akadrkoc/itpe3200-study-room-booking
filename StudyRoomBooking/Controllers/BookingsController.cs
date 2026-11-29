@@ -150,7 +150,9 @@ public class BookingsController : Controller
                     Id = m.Id,
                     Content = m.Content,
                     CreatedAt = m.CreatedAt,
-                    BookingId = m.BookingId
+                    BookingId = m.BookingId,
+                    CreatedBy = m.CreatedBy,
+                    IsAuthor = string.Equals(m.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase)
                 })
                 .ToList();
         }
@@ -183,7 +185,7 @@ public class BookingsController : Controller
     }
 
     //** JOIN AND LEAVE **//
-    // POST: /Bookings/Join/5
+    // POST: /Bookings/Join/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize]
@@ -222,7 +224,7 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(Details), "Bookings", new { id }, "participants");
     }
 
-    // POST: /Bookings/Leave/5
+    // POST: /Bookings/Leave/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize]

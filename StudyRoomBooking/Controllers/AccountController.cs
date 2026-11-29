@@ -72,9 +72,6 @@ public class AccountController : Controller
         return View(model);
     }
 
-
-
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -82,5 +79,12 @@ public class AccountController : Controller
         await _signInManager.SignOutAsync();
         return RedirectToAction("Index", "Home");
     }
-}
 
+    // GET: /Account/AccessDenied
+    // Shown when a logged-in user tries to open something that belongs to someone else.
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        return View();
+    }
+}

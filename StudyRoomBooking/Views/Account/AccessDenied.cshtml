@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="alert alert-warning mt-4" role="alert">
+    <h1 class="h4">Access denied</h1>
+    <p class="mb-0">You can only edit or delete your own bookings and messages.</p>
+</div>
+
+<a class="btn btn-outline-primary" href="javascript:history.back()">&larr; Go back</a>
+<a class="btn btn-link" asp-controller="Bookings" asp-action="Index">All bookings</a>

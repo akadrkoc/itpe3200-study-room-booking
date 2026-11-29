@@ -1,16 +1,25 @@
 # StudyRoom
 
-StudyRoom is a simple booking system for university study rooms.  
-It was made for the ITPE3200 course at OsloMet.
+StudyRoom is a booking system for university study rooms, made for the ITPE3200 Web Applications course at OsloMet.
 
-Users can:
+The project contains **two sub-applications** with the same features but different architectures:
 
-- **See the study rooms** – View a list of all rooms you can book.
-- **Check when a room is free** – See which times are already taken and which are open.
-- **Book a room** – Reserve a room for a specific time.
-- **Change a booking** – Edit the time or details of a booking you made.
-- **Cancel a booking** – Remove a booking you no longer need.
-The system makes sure that two people cannot book the same room at the same time. If a time is already taken, you will get a message and the booking will not be saved.
+| | Sub-application 1 | Sub-application 2 |
+|---|---|---|
+| Architecture | ASP.NET Core MVC | ASP.NET Core Web API + React SPA |
+| UI | Razor Views + Bootstrap 5 | React + React Bootstrap (Vite) |
+| Login | Cookie (ASP.NET Core Identity) | JWT token (ASP.NET Core Identity) |
+| Data to the UI | ViewModels | DTOs (JSON) |
+
+Both use the same models, repositories, business rules (`BookingService`) and SQLite database.
+
+## Features
+
+- **Rooms:** browse, search by name/location and minimum capacity, see if a room is free right now.
+- **Bookings:** create, edit and cancel your own bookings. Overlapping bookings and bookings in the past are rejected. Search by course code and date range.
+- **Participation:** join or leave other students' study sessions. A session cannot have more participants than the room's capacity.
+- **Messages:** write messages on a booking. Only the author can edit or delete a message.
+- **Accounts:** register, log in and log out. Email addresses of other users are only shown to logged-in users.
 
 ## Team
 
@@ -20,160 +29,131 @@ The system makes sure that two people cannot book the same room at the same time
 | Elias Kolsvik Eide | [@EliasEidee](https://github.com/EliasEidee) |
 | Jonas Haugedal | [@johau26](https://github.com/johau26) |
 
-## Built With
+## Requirements
 
-- ASP.NET Core MVC (.NET 10)
-- Entity Framework Core
-- SQLite
-- Bootstrap 5
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [Node.js](https://nodejs.org/) 22 or newer (includes npm). Only needed for sub-application 2.
 
-## How to Run
+No database server is needed. SQLite creates the database file automatically.
 
-You need the **.NET 10 SDK**.
-
-You do not need a database server or Node.js.
+## How to run
 
 ```bash
 git clone https://github.com/akadrkoc/itpe3200-study-room-booking.git
-cd itpe3200-study-room-booking/StudyRoomBooking
+cd itpe3200-study-room-booking
+```
+
+Always start the apps **from their own project folder**, as shown below. The database path is relative to that folder.
+
+### Sub-application 1: MVC
+
+```bash
+cd StudyRoomBooking
 dotnet run
 ```
 
-Open the address shown in the terminal.  
-It usually looks like:
+Open the address shown in the terminal, normally **http://localhost:5168**.
 
+### Sub-application 2: API + React SPA
+
+The API and the SPA must run **at the same time, in two terminals**.
+
+**Terminal 1: the API**
+
+```bash
+cd StudyRoomBooking.Api
+dotnet run
 ```
-https://localhost:5xxx
+
+The API runs on **http://localhost:5179**. Keep this terminal open.
+
+**Terminal 2: the SPA**
+
+```bash
+cd StudyRoomBooking.Spa
+npm install
+npm run dev
 ```
+
+Open **http://localhost:5173**.
+
+> If port 5173 is busy, Vite picks another port and shows it in the terminal. The API accepts any port on localhost, so the SPA still works.
+
+No extra configuration is needed. The JWT signing key is included in `StudyRoomBooking.Api/appsettings.json` so the API runs on any machine (see the documentation, Section 6).
+
+## Login
+
+You can register a new account on the **Register** page in either app.
+
+<!--
+A pre-made admin account is created on startup. Only admins can create, edit and delete rooms.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@studyroom.no | Admin123! |
+-->
+
+Both apps use the same database, so an account made in one app also works in the other.
 
 ## Database
 
-The database is created automatically when the application starts.
+The SQLite database (`StudyRoomBooking/studyroom.db`) is created automatically the first time either app starts. On startup the app:
 
-The application also:
+- applies all migrations
+- adds example rooms
+- adds example bookings based on today's date, so there is always one session going on and a few coming up
 
-- Applies the migrations
-- Adds example rooms
-- Adds example bookings
+### Reset the database
 
-The example bookings use the current date. This means there is always one current booking and a few upcoming bookings.
+1. Stop all running apps.
+2. Delete `StudyRoomBooking/studyroom.db` (and `studyroom.db-shm` / `studyroom.db-wal` if they exist).
+3. Start an app again. A new database with example data is created.
 
-### Reset the Database
+## Tests
 
-To start with a fresh database:
+The backend unit tests (xUnit + NSubstitute) test the booking rules in `BookingService`:
 
-1. Stop the application.
-2. Delete the following file:
+```bash
+dotnet test StudyRoomBooking.Tests
+```
 
-   ```
-   StudyRoomBooking/studyroom.db
-   ```
-
-3. Start the application again:
-
-   ```bash
-   dotnet run
-   ```
-
-A new database with example data will be created.
-
-## Project Structure
+## Project structure
 
 ```
 itpe3200-study-room-booking/
-├── StudyRoomBooking/
-│   ├── Controllers/
-│   │   ├── BookingsController.cs
-│   │   ├── HomeController.cs
-│   │   └── RoomsController.cs
-│   │
+├── StudyRoomBooking/            Sub-app 1 (MVC). Also holds the shared models, data layer and services
+│   ├── Controllers/             Rooms, Bookings, Messages, Account, Home
 │   ├── Data/
-│   │   ├── Repositories/
-│   │   │   ├── BookingRepository.cs
-│   │   │   ├── IBookingRepository.cs
-│   │   │   ├── IRoomRepository.cs
-│   │   │   └── RoomRepository.cs
+│   │   ├── Repositories/        Room, Booking, Message and Participation repositories (+ interfaces)
 │   │   ├── ApplicationDbContext.cs
-│   │   └── DbSeeder.cs
-│   │
-│   ├── Migrations/
-│   │
-│   ├── Models/
-│   │   ├── Booking.cs
-│   │   ├── ErrorViewModel.cs
-│   │   └── Room.cs
-│   │
-│   ├── Properties/
-│   │
-│   ├── Services/
-│   │
-│   ├── ViewModels/
-│   │   ├── BookingDetailsViewModel.cs
-│   │   ├── BookingFormViewModel.cs
-│   │   ├── BookingListItemViewModel.cs
-│   │   ├── RoomDetailsViewModel.cs
-│   │   ├── RoomListItemViewModel.cs
-│   │   └── SessionListItemViewModel.cs
-│   │
-│   ├── Views/
-│   │   ├── Bookings/
-│   │   │   ├── _BookingForm.cshtml
-│   │   │   ├── Create.cshtml
-│   │   │   ├── Delete.cshtml
-│   │   │   ├── Details.cshtml
-│   │   │   ├── Edit.cshtml
-│   │   │   └── Index.cshtml
-│   │   ├── Home/
-│   │   │   ├── Index.cshtml
-│   │   │   └── Privacy.cshtml
-│   │   ├── Rooms/
-│   │   │   ├── Details.cshtml
-│   │   │   └── Index.cshtml
-│   │   ├── Shared/
-│   │   │   ├── _Layout.cshtml
-│   │   │   ├── _Layout.cshtml.css
-│   │   │   ├── _ValidationScriptsPartial.cshtml
-│   │   │   └── Error.cshtml
-│   │   ├── _ViewImports.cshtml
-│   │   └── _ViewStart.cshtml
-│   │
-│   ├── wwwroot/
-│   │
-│   ├── appsettings.Development.json
-│   ├── appsettings.json
-│   ├── Program.cs
-│   └── StudyRoomBooking.csproj
+│   │   └── DbSeeder.cs          Example data on startup
+│   ├── Migrations/              EF Core migrations
+│   ├── Models/                  Room, Booking, Message, Participation
+│   ├── Services/                BookingService: overlap, capacity and join/leave rules
+│   ├── ViewModels/              Data shaped for each page
+│   ├── Views/                   Razor pages
+│   └── wwwroot/                 CSS, JavaScript and libraries
 │
-├── .gitignore
-└── README.md
+├── StudyRoomBooking.Api/        Sub-app 2 backend (Web API)
+│   ├── Controllers/             Rooms, Bookings, Messages, Auth (JWT)
+│   └── DTOs/                    Data sent to and from the SPA
+│
+├── StudyRoomBooking.Spa/        Sub-app 2 frontend (React + Vite)
+│   └── src/
+│       ├── services/            apiClient.js and one service per entity: all HTTP calls
+│       ├── auth/                Login state, login/register pages, protected routes
+│       ├── rooms/ bookings/ messages/   Pages and components per feature
+│       └── shared/              Layout, formatting, error messages
+│
+└── StudyRoomBooking.Tests/      Unit tests for BookingService
 ```
 
-| Folder | What it does |
-|---|---|
-| **Controllers** | Receive what the user does (for example, clicking "Book") and decide what should happen next. |
-| **Data** | Everything related to the database, including the code that adds the example data (`DbSeeder.cs`). |
-| **Data/Repositories** | The only place that reads from and writes to the database. |
-| **Migrations** | Instructions for building and updating the database tables. These are created automatically. |
-| **Models** | Describe the main things in the system: a **Room** and a **Booking**. |
-| **Services** | Contain the booking rules, such as "a room cannot be booked twice at the same time". |
-| **ViewModels** | Package the data in the exact shape a page needs. |
-| **Views** | The pages the user sees in the browser. |
-| **wwwroot** | Static files such as styles (CSS), scripts (JavaScript), libraries and the site icon. |
-| **Program.cs** | The starting point of the application. This is the first code that runs. |
- 
-### Why Use Repositories?
- 
-The Controllers never talk to the database directly. Instead, they go through two "helpers":
- 
-- `IRoomRepository` – for everything about rooms
-- `IBookingRepository` – for everything about bookings
-Think of a repository like a librarian. You do not go into the storage room yourself. You ask the librarian, and they get the book for you.
- 
-This has two benefits:
- 
-1. **It is easier to test.** The code can be tested without a real database by replacing the repository with a fake one.
-2. **It is safer.** If something goes wrong with the database, the repository writes the error to the log and returns `null` or `false`. This way, the website keeps running instead of crashing.
+### Main design choices
+
+- **Repository pattern:** controllers never use the database directly. They go through repository interfaces, which makes the code testable and keeps database errors in one place. A repository logs the error and returns `null` or `false`, so the app shows a message instead of crashing.
+- **Shared data layer:** the API references the MVC project, so both apps use the same models, repositories and `BookingService`. A business rule only has to be written once.
+- **Rules are checked on the server:** the UI hides buttons the user may not use, but the server always checks again (for example, only the owner can edit a booking or message).
 
 ## Sources
 
-We followed the error handling and logging approach taught in the ITPE3200 course. The program logs errors and returns null or false instead of throwing exceptions. We understood the method and wrote the code ourselves. No code was copied.
+We followed the error handling and logging approach taught in the ITPE3200 course. AI usage is described in the project documentation, Section 7.

@@ -8,10 +8,10 @@ import { createMessage, getMessages } from '../services/messageService.js'
 import { formatDateTime, formatTime } from '../shared/formatDate.js'
 import { getErrorMessages } from '../shared/errorMessages.js'
 import LoadingMessage from '../shared/LoadingMessage.jsx'
-import { isMessageAuthor } from '../bookings/ownership.js' 
+import { isMessageAuthor } from '../bookings/ownership.js'
 
 // Messages on the booking page, same as the messages section in Subapp 1.
-// Everyone can read them, only logged-in users can write, edit and delete.
+// Everyone can read them, logged-in users can write, and only the author can edit or delete.
 function MessagesSection({ bookingId }) {
   const { user } = useAuth()
   const queryClient = useQueryClient()

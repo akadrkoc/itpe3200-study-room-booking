@@ -8,6 +8,7 @@ namespace StudyRoomBooking.Controllers;
 
 // Messages are written on the booking page, so every action
 // sends the user back there when it is done.
+// Logged-in users can write messages. Only the author can edit or delete their own message.
 [Authorize]
 public class MessagesController : Controller
 {
@@ -61,7 +62,7 @@ public class MessagesController : Controller
         return BackToBooking(viewModel.BookingId);
     }
 
-    // GET:
+    // GET: /Messages/Edit/{id}
     public async Task<IActionResult> Edit(int id)
     {
         var message = await _messageRepository.GetByIdAsync(id);
@@ -87,7 +88,7 @@ public class MessagesController : Controller
         return View(viewModel);
     }
 
-    // POST:
+    // POST: /Messages/Edit/{id}
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(MessageFormViewModel viewModel)
@@ -125,7 +126,7 @@ public class MessagesController : Controller
         return BackToBooking(message.BookingId);
     }
 
-    // GET:
+    // GET: /Messages/Delete/{id}
     public async Task<IActionResult> Delete(int id)
     {
         var message = await _messageRepository.GetByIdAsync(id);
@@ -153,7 +154,7 @@ public class MessagesController : Controller
         return View(viewModel);
     }
 
-    // POST: /Messages/Delete/5
+    // POST: /Messages/Delete/{id}
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)

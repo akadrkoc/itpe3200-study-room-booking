@@ -13,6 +13,7 @@ public class Message
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public int BookingId { get; set; }
+    
     // Username of the author. 
     [StringLength(256)]
     public string CreatedBy { get; set; } = string.Empty;

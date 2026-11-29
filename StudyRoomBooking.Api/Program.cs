@@ -28,11 +28,13 @@ builder.Services.AddScoped<BookingService>();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Lets the SPA, which runs on another port, call the API from the browser
+// Lets the SPA call the API from the browser.
+// Any port on localhost is allowed, so the SPA still works
+// if Vite has to use another port than 5173.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("SpaPolicy", policy =>
-        policy.WithOrigins("http://localhost:5173")
+        policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
               .AllowAnyMethod()
               .AllowAnyHeader());
 });

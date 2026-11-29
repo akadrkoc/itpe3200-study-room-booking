@@ -173,6 +173,7 @@ public class MessagesController : ControllerBase
 
         return NoContent();
     }
+    
     // Only the author may edit or delete a message. Same rule as in Subapp 1.
     private bool IsAuthor(Message message) =>
         string.Equals(message.CreatedBy, User.Identity?.Name, StringComparison.OrdinalIgnoreCase);

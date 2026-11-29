@@ -54,7 +54,7 @@ public class BookingsController : ControllerBase
             Topic = booking.Topic,
             StartTime = booking.StartTime,
             EndTime = booking.EndTime,
-            CreatedBy = booking.CreatedBy,
+            CreatedBy = AuthorFor(booking),
             RoomId = booking.RoomId,
             RoomName = booking.Room?.Name ?? string.Empty
         });
@@ -93,7 +93,7 @@ public class BookingsController : ControllerBase
             Topic = booking.Topic,
             StartTime = booking.StartTime,
             EndTime = booking.EndTime,
-            CreatedBy = booking.CreatedBy,
+            CreatedBy = AuthorFor(booking),
             RoomId = booking.RoomId,
             RoomName = booking.Room?.Name ?? string.Empty,
             RoomCapacity = booking.Room?.Capacity ?? 0,
@@ -457,4 +457,8 @@ public class BookingsController : ControllerBase
 
         return Ok(result);
     }
+    
+    // The creator's email is only sent to logged-in users.
+    private string AuthorFor(Booking booking) =>
+        User.Identity?.IsAuthenticated == true ? booking.CreatedBy : string.Empty;
 }

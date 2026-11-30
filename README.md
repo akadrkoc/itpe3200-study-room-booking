@@ -21,14 +21,6 @@ Both use the same models, repositories, business rules (`BookingService`) and SQ
 - **Messages:** write messages on a booking. Only the author can edit or delete a message.
 - **Accounts:** register, log in and log out. Email addresses of other users are only shown to logged-in users.
 
-## Team
-
-| Name | GitHub |
-|---|---|
-| Abdulkadir Koc | [@akadrkoc](https://github.com/akadrkoc) |
-| Elias Kolsvik Eide | [@EliasEidee](https://github.com/EliasEidee) |
-| Jonas Haugedal | [@johau26](https://github.com/johau26) |
-
 ## Requirements
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
@@ -38,10 +30,7 @@ No database server is needed. SQLite creates the database file automatically.
 
 ## How to run
 
-```bash
-git clone https://github.com/akadrkoc/itpe3200-study-room-booking.git
-cd itpe3200-study-room-booking
-```
+Unzip the submitted file and open a terminal in the project folder (the folder that contains this README).
 
 Always start the apps **from their own project folder**, as shown below. The database path is relative to that folder.
 
@@ -120,7 +109,7 @@ dotnet test StudyRoomBooking.Tests
 ## Project structure
 
 ```
-itpe3200-study-room-booking/
+exam_project_itpe3200/
 ├── StudyRoomBooking/            Sub-app 1 (MVC). Also holds the shared models, data layer and services
 │   ├── Controllers/             Rooms, Bookings, Messages, Account, Home
 │   ├── Data/
